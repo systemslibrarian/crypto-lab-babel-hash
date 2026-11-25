@@ -48,6 +48,8 @@ const TABS: Array<{ id: TabId; label: string }> = [
 
 const DEFAULT_SECRET = 'kingdom42';
 
+const BIT_PROMPT = 'Click any highlighted bit to inspect the diffusion path.';
+
 const state = {
   activeTab: 'avalanche' as TabId,
   // Shared across the length-extension and HMAC tabs so a visitor can watch the
@@ -59,7 +61,7 @@ const state = {
     bitPosition: 0,
     compareAll: false,
     flashDiff: false,
-    selectedBitNote: 'Click any highlighted bit to inspect the diffusion path.',
+    selectedBitNote: BIT_PROMPT,
     distribution: null as AvalancheDistribution | null,
     distributionRunning: false,
     distributionStatus: 'Run one flip per input bit to see the whole avalanche distribution.'
@@ -350,7 +352,91 @@ async function renderAvalanchePanel(announceMode: 'stats' | 'none' = 'stats'): P
   state.avalanche.bitPosition = Math.min(state.avalanche.bitPosition, maxBit);
 
   const renderToken = ++avalancheRenderToken;
-  panel.innerHTML = '<div class="panel">Computing avalanche view…</div>';
+  if (!panel.querySelector('#avalanche-input')) {
+    panel.innerHTML = `
+      <div class="grid-2">
+        <div class="panel">
+          <h2>Avalanche effect visualizer</h2>
+          <p class="muted">
+            A good 256-bit hash changes about half its output bits after a one-bit change in the input.
+          </p>
+          <label for="avalanche-algorithm">
+            Algorithm
+          </label>
+          <select id="avalanche-algorithm" aria-label="Hash algorithm">
+              ${ALGORITHMS.map(
+                (algorithm) =>
+                  `<option value="${algorithm}" ${state.avalanche.algorithm === algorithm ? 'selected' : ''}>${ALGORITHM_LABELS[algorithm]}</option>`
+              ).join('')}
+          </select>
+          <label for="avalanche-input">
+            Input text
+          </label>
+          <textarea id="avalanche-input" aria-label="Hash input text">${escapeHtml(state.avalanche.input)}</textarea>
+          <label for="avalanche-bit"></label>
+          <input id="avalanche-bit" type="range" min="0" aria-label="Select which input bit to flip" />
+          <div class="button-row">
+            <button type="button" class="primary" id="toggle-compare-all"></button>
+            <button type="button" id="run-distribution" aria-label="Flip every input bit once and chart the distribution"></button>
+          </div>
+          <p id="avalanche-distribution-status" class="muted small" style="margin-top: 0.4rem;"></p>
+          <div id="avalanche-bytes" class="callout small"></div>
+          <div id="avalanche-bit-note" class="callout warn small" style="margin-top: 0.8rem;"></div>
+        </div>
+        <div class="panel">
+          <h2>What to watch for</h2>
+          ${BIT_GRID_LEGEND}
+          <ul>
+            <li>Each output grid contains all <strong>256 digest bits</strong>, read left to right, top to bottom.</li>
+            <li>Amber cells are the bits that changed after the selected input bit flip.</li>
+            <li>Hover any bit for its position; click a changed bit for a short explanation.</li>
+            <li>SHA-256, SHA3-256, and BLAKE3 should all land close to <strong>50%</strong> — that is the avalanche effect.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div id="avalanche-results" class="grid-2" style="margin-top: 1rem;"></div>
+      <div id="avalanche-distribution"></div>
+    `;
+  }
+
+  const hasBits = inputBytes.length > 0;
+  const emptyMessage = 'Type some input first — there are no bits to flip.';
+  const slider = panel.querySelector<HTMLInputElement>('#avalanche-bit')!;
+  slider.disabled = !hasBits;
+  slider.max = String(maxBit);
+  slider.value = String(state.avalanche.bitPosition);
+  panel.querySelector('label[for="avalanche-bit"]')!.textContent = hasBits
+    ? `Flip bit ${state.avalanche.bitPosition} of ${maxBit}`
+    : 'No input bit to flip';
+  const compare = panel.querySelector<HTMLButtonElement>('#toggle-compare-all')!;
+  compare.setAttribute('aria-pressed', String(state.avalanche.compareAll));
+  compare.textContent = state.avalanche.compareAll ? 'Show one algorithm' : 'Compare all three side by side';
+  const sweep = panel.querySelector<HTMLButtonElement>('#run-distribution')!;
+  sweep.disabled = !hasBits || state.avalanche.distributionRunning;
+  sweep.textContent = state.avalanche.distributionRunning ? 'Measuring…' : 'Run one flip per input bit';
+  panel.querySelector('#avalanche-distribution-status')!.textContent = hasBits ? state.avalanche.distributionStatus : emptyMessage;
+  panel.querySelector('#avalanche-distribution')!.innerHTML = state.avalanche.distribution ? buildDistributionView(state.avalanche.distribution) : '';
+  const note = panel.querySelector<HTMLElement>('#avalanche-bit-note')!;
+  note.hidden = !hasBits;
+  note.textContent = state.avalanche.selectedBitNote;
+  const bytes = panel.querySelector<HTMLElement>('#avalanche-bytes')!;
+  bytes.hidden = !hasBits;
+  const output = panel.querySelector<HTMLElement>('#avalanche-results')!;
+  if (!hasBits) {
+    bytes.replaceChildren();
+    output.replaceChildren();
+    if (announceMode === 'stats') announce(emptyMessage);
+    return;
+  }
+
+  const byteIndex = Math.floor(state.avalanche.bitPosition / 8);
+  bytes.innerHTML = `
+    <strong>Original input</strong><br /><code>${escapeHtml(state.avalanche.input)}</code><br /><br />
+    <strong>Original UTF-8 bytes</strong><br /><code>${formatHexWithHighlight(inputBytes, byteIndex)}</code><br /><br />
+    <strong>Modified UTF-8 bytes</strong><br /><code>${formatHexWithHighlight(flipBitBytes(state.avalanche.input, state.avalanche.bitPosition), byteIndex)}</code>
+  `;
+  output.textContent = 'Computing avalanche view…';
 
   const algorithms = state.avalanche.compareAll ? ALGORITHMS : [state.avalanche.algorithm];
   let results: Array<{ algorithm: HashAlgorithm; result: Awaited<ReturnType<typeof computeAvalanche>> }>;
@@ -363,7 +449,8 @@ async function renderAvalanchePanel(announceMode: 'stats' | 'none' = 'stats'): P
       }))
     );
   } catch (error) {
-    panel.innerHTML = `
+    if (renderToken !== avalancheRenderToken) return;
+    output.innerHTML = `
       <div class="panel">
         <h2>Avalanche effect visualizer</h2>
         <p class="failure">This runtime could not compute one of the requested digests: ${escapeHtml(String(error))}</p>
@@ -376,7 +463,6 @@ async function renderAvalanchePanel(announceMode: 'stats' | 'none' = 'stats'): P
     return;
   }
 
-  const modifiedBytes = flipBitBytes(state.avalanche.input, state.avalanche.bitPosition);
   const view = results
     .map(({ algorithm, result }) => {
       const originalBits = digestHexToBits(result.originalDigest);
@@ -407,69 +493,7 @@ async function renderAvalanchePanel(announceMode: 'stats' | 'none' = 'stats'): P
     })
     .join('');
 
-  panel.innerHTML = `
-    <div class="grid-2">
-      <div class="panel">
-        <h2>Avalanche effect visualizer</h2>
-        <p class="muted">
-          A good 256-bit hash changes about half its output bits after a one-bit change in the input.
-        </p>
-        <label for="avalanche-algorithm">
-          Algorithm
-        </label>
-        <select id="avalanche-algorithm" aria-label="Hash algorithm">
-            ${ALGORITHMS.map(
-              (algorithm) =>
-                `<option value="${algorithm}" ${state.avalanche.algorithm === algorithm ? 'selected' : ''}>${ALGORITHM_LABELS[algorithm]}</option>`
-            ).join('')}
-        </select>
-        <label for="avalanche-input">
-          Input text
-        </label>
-        <textarea id="avalanche-input" aria-label="Hash input text">${escapeHtml(state.avalanche.input)}</textarea>
-        <label for="avalanche-bit">
-          Flip bit <strong>${state.avalanche.bitPosition}</strong> of <strong>${Math.max(maxBit, 0)}</strong>
-        </label>
-        <input id="avalanche-bit" type="range" min="0" max="${Math.max(maxBit, 0)}" value="${state.avalanche.bitPosition}" aria-label="Select which input bit to flip" aria-valuemin="0" aria-valuemax="${Math.max(maxBit, 0)}" aria-valuenow="${state.avalanche.bitPosition}" />
-        <div class="button-row">
-          <button type="button" class="primary" id="toggle-compare-all" aria-pressed="${state.avalanche.compareAll}">
-            ${state.avalanche.compareAll ? 'Show one algorithm' : 'Compare all three side by side'}
-          </button>
-          <button type="button" id="run-distribution" ${state.avalanche.distributionRunning ? 'disabled aria-disabled="true"' : ''} aria-label="Flip every input bit once and chart the distribution">
-            ${state.avalanche.distributionRunning ? 'Measuring…' : 'Run one flip per input bit'}
-          </button>
-        </div>
-        <p class="muted small" style="margin-top: 0.4rem;">${escapeHtml(state.avalanche.distributionStatus)}</p>
-        <div class="callout small">
-          <strong>Original input</strong><br />
-          <code>${escapeHtml(state.avalanche.input)}</code><br /><br />
-          <strong>Original UTF-8 bytes</strong><br />
-          <code>${formatHexWithHighlight(inputBytes, Math.floor(state.avalanche.bitPosition / 8))}</code><br /><br />
-          <strong>Modified UTF-8 bytes</strong><br />
-          <code>${formatHexWithHighlight(modifiedBytes, Math.floor(state.avalanche.bitPosition / 8))}</code>
-        </div>
-        <div class="callout warn small" style="margin-top: 0.8rem;">
-          ${escapeHtml(state.avalanche.selectedBitNote)}
-        </div>
-      </div>
-      <div class="panel">
-        <h2>What to watch for</h2>
-        ${BIT_GRID_LEGEND}
-        <ul>
-          <li>Each output grid contains all <strong>256 digest bits</strong>, read left to right, top to bottom.</li>
-          <li>Amber cells are the bits that changed after the selected input bit flip.</li>
-          <li>Hover any bit for its position; click a changed bit for a short explanation.</li>
-          <li>SHA-256, SHA3-256, and BLAKE3 should all land close to <strong>50%</strong> — that is the avalanche effect.</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="grid-2" style="margin-top: 1rem;">
-      ${view}
-    </div>
-
-    ${state.avalanche.distribution ? buildDistributionView(state.avalanche.distribution) : ''}
-  `;
+  output.innerHTML = view;
 
   if (announceMode === 'stats') {
     const summary =
@@ -1128,6 +1152,7 @@ function wireEvents(): void {
     switch (target.id) {
       case 'avalanche-input':
         state.avalanche.input = target.value;
+        state.avalanche.selectedBitNote = BIT_PROMPT;
         state.avalanche.bitPosition = 0;
         state.avalanche.flashDiff = true;
         state.avalanche.distribution = null;
@@ -1136,6 +1161,7 @@ function wireEvents(): void {
         break;
       case 'avalanche-algorithm':
         state.avalanche.algorithm = target.value as HashAlgorithm;
+        state.avalanche.selectedBitNote = BIT_PROMPT;
         state.avalanche.flashDiff = true;
         state.avalanche.distribution = null;
         state.avalanche.distributionStatus = 'Algorithm changed — rerun to refresh the distribution.';
@@ -1143,6 +1169,7 @@ function wireEvents(): void {
         break;
       case 'avalanche-bit':
         state.avalanche.bitPosition = Number(target.value);
+        state.avalanche.selectedBitNote = BIT_PROMPT;
         state.avalanche.flashDiff = true;
         void renderAvalanchePanel();
         break;

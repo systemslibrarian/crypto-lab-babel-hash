@@ -655,16 +655,34 @@ test('the avalanche distribution is internally consistent and agrees with a sing
   );
 });
 
-test('an empty input refuses the distribution run and says there is nothing to flip', async ({
-  page
-}) => {
+test('empty input has no avalanche measurement and typing resumes a real bit flip', async ({ page }) => {
   await boot(page);
+  const input = page.locator('#avalanche-input');
+  const slider = page.locator('#avalanche-bit');
+  const run = page.locator('#run-distribution');
+  await input.fill('');
+  await expect(slider).toBeDisabled();
+  await expect(run).toBeDisabled();
+  await expect(page.locator('label[for="avalanche-bit"]')).toHaveText('No input bit to flip');
+  await expect(page.locator('#panel-avalanche .stat-chip, .dist-chart')).toHaveCount(0);
+  await expect(page.locator('#sr-announcer')).toContainText('there are no bits to flip');
+  await expect(input).toBeFocused();
 
-  await page.locator('#avalanche-input').fill('');
-  await expect(page.locator('label[for="avalanche-bit"]')).toContainText('Flip bit 0 of 0');
-  await page.locator('#run-distribution').click();
+  await input.pressSequentially('abc', { delay: 100 });
+  await expect(input).toHaveValue('abc');
+  await expect(input).toBeFocused();
+  await expect(slider).toBeEnabled();
+  await expect(run).toBeEnabled();
+  await expect(slider).toHaveAttribute('max', '23');
+  const view = await avalancheCard(page);
+  expect(view.originalDigest).toBe(sha256Hex(utf8('abc')));
+  expect(view.modifiedDigest).toBe(sha256Hex(flipBit('abc', 0)));
+  expect(view.changedBits).toBe(hammingDistance(view.originalDigest, view.modifiedDigest));
 
-  await expect(page.locator('#panel-avalanche .panel').first().locator('p.muted.small').first())
-    .toHaveText('Type some input first — there are no bits to flip.');
-  await expect(page.locator('.dist-chart')).toHaveCount(0);
+  await input.fill('é');
+  await expect(slider).toHaveAttribute('max', '15');
+  await run.click();
+  await expect(page.locator('#avalanche-distribution h3')).toContainText('16 input bits');
+  await input.fill('');
+  await expect(page.locator('#panel-avalanche .stat-chip, .dist-chart')).toHaveCount(0);
 });
