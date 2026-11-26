@@ -4,6 +4,7 @@ import {
   computeAvalanche,
   computeAvalancheDistribution,
   flipBitBytes,
+  isValidUtf8,
   type AvalancheDistribution
 } from './crypto/avalanche';
 import { attemptLengthExtensionOnHMAC, hmacSign } from './crypto/hmac';
@@ -431,10 +432,14 @@ async function renderAvalanchePanel(announceMode: 'stats' | 'none' = 'stats'): P
   }
 
   const byteIndex = Math.floor(state.avalanche.bitPosition / 8);
+  const flipped = flipBitBytes(state.avalanche.input, state.avalanche.bitPosition);
+  const encodingNote = isValidUtf8(flipped)
+    ? 'These bytes still form valid UTF-8.'
+    : 'These bytes are invalid UTF-8. The hash uses the bytes shown, with no text replacement.';
   bytes.innerHTML = `
     <strong>Original input</strong><br /><code>${escapeHtml(state.avalanche.input)}</code><br /><br />
     <strong>Original UTF-8 bytes</strong><br /><code>${formatHexWithHighlight(inputBytes, byteIndex)}</code><br /><br />
-    <strong>Modified UTF-8 bytes</strong><br /><code>${formatHexWithHighlight(flipBitBytes(state.avalanche.input, state.avalanche.bitPosition), byteIndex)}</code>
+    <strong>Bytes after the flip</strong><br /><code>${formatHexWithHighlight(flipped, byteIndex)}</code><br />${encodingNote}
   `;
   output.textContent = 'Computing avalanche view…';
 

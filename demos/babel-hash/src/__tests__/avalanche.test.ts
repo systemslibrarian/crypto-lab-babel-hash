@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { computeAvalanche, computeAvalancheDistribution } from '../crypto/avalanche';
+import { computeAvalanche, computeAvalancheDistribution, flipBitBytes, isValidUtf8 } from '../crypto/avalanche';
 import type { HashAlgorithm } from '../crypto/hash';
 
 function seededRandom(seed: number): () => number {
@@ -11,6 +11,15 @@ function seededRandom(seed: number): () => number {
 }
 
 describe('avalanche effect', () => {
+  it('hashes the exact flipped byte even when it cannot represent UTF-8 text', async () => {
+    expect(Array.from(flipBitBytes('A', 0))).toEqual([0xc1]);
+    expect(isValidUtf8(flipBitBytes('A', 0))).toBe(false);
+    expect(isValidUtf8(flipBitBytes('A', 7))).toBe(true);
+    const result = await computeAvalanche('A', 0, 'sha-256');
+    expect(result.modifiedDigest).toBe('d1bbd73bb09190bfb883056771e22e997541ed20079793bf33975fe1654581c3');
+    expect(result.changedBits).toBe(131);
+  });
+
   it('changes roughly half the output bits over 100 deterministic flips', async () => {
     const input = 'Hash functions diffuse tiny changes into radically different digests.';
     const algorithms: HashAlgorithm[] = ['sha-256', 'sha3-256', 'blake3'];
