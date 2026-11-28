@@ -32,6 +32,10 @@ function hmacHex(key: string, message: string): string {
   return createHmac('sha256', Buffer.from(key, 'utf8')).update(message, 'utf8').digest('hex');
 }
 
+function hmacHexBytes(key: string, message: Buffer): string {
+  return createHmac('sha256', Buffer.from(key, 'utf8')).update(message).digest('hex');
+}
+
 function utf8(value: string): Buffer {
   return Buffer.from(value, 'utf8');
 }
@@ -438,6 +442,10 @@ test('an empty secret fails the sweep and says the secret is empty', async ({ pa
 
 test('HMAC rejects the same extension trick and shows a real HMAC tag', async ({ page }) => {
   await boot(page);
+  await openTab(page, 'length');
+  const lengthPanelForgedPayload = await textOf(
+    page.locator('#panel-length pre.digest-block').nth(1)
+  );
   await openTab(page, 'hmac');
 
   await expect(hmacVerdict(page).locator('.failure')).toHaveText(
@@ -447,15 +455,28 @@ test('HMAC rejects the same extension trick and shows a real HMAC tag', async ({
 
   const tags = await page.locator('#panel-hmac .copyable-value').allTextContents();
   const [tag, forgery] = tags.map((value) => value.trim());
+  const hmacPanelForgedPayload = await textOf(page.locator('.hmac-forged-payload'));
 
   // The advertised tag is genuinely HMAC-SHA256(secret, message).
   expect(tag).toBe(hmacHex(DEFAULT_SECRET, DEFAULT_MESSAGE));
 
-  // The attacker's continuation is a different, non-verifying tag — the point
-  // of the panel is that it is computed and then rejected, not asserted away.
+  // This is the exact same byte payload as the raw-prefix attack, including
+  // glue padding — not message || extension with the padding silently omitted.
+  expect(hmacPanelForgedPayload).toBe(lengthPanelForgedPayload);
+
+  // The attacker's continuation is a different, non-verifying tag for those
+  // exact bytes — the point is that it is computed and rejected, not asserted.
   expect(forgery).toMatch(HEX64);
   expect(forgery).not.toBe(tag);
-  expect(forgery).not.toBe(hmacHex(DEFAULT_SECRET, `${DEFAULT_MESSAGE}${DEFAULT_EXTENSION}`));
+  expect(forgery).not.toBe(
+    hmacHexBytes(DEFAULT_SECRET, hexToBuffer(hmacPanelForgedPayload))
+  );
+
+  await expect(page.locator('#panel-hmac')).toContainText(
+    'does not promise constant-time behavior'
+  );
+  await expect(page.locator('#panel-hmac')).not.toContainText('timing-safe routine');
+  await expect(page.locator('.cl-hero-why')).toContainText('raw prefix construction');
 });
 
 test('the HMAC tab tracks the secret typed on the length-extension tab', async ({ page }) => {
@@ -515,7 +536,9 @@ test('the 1 MB benchmark reports throughput consistent with the time it measured
   await boot(page);
   await openTab(page, 'comparison');
 
-  const table = page.locator('#panel-comparison table').filter({ hasText: 'Throughput' });
+  const table = page
+    .getByRole('region', { name: 'Benchmark results' })
+    .locator('table');
   await expect(page.locator('#panel-comparison')).toContainText('Benchmark complete', {
     timeout: 60_000
   });

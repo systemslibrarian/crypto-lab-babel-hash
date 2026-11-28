@@ -19,9 +19,9 @@ The demo computes SHA-256, SHA3-256, and BLAKE3 over your input and visualizes t
 
 ## What Can Go Wrong
 
-- **Length-extension:** raw SHA-256 (Merkle–Damgård) lets an attacker extend a digest without knowing the secret, so `hash(secret || message)` is not a safe MAC.
+- **Length-extension:** the raw prefix construction `SHA-256(secret || message)` lets an attacker continue from its visible digest without knowing the secret, so that construction is not a safe MAC. This is not a claim that every use of SHA-256 is forgeable.
 - **Wrong tool for passwords:** plain hashes are deliberately fast; password storage needs a slow KDF such as bcrypt, scrypt, or Argon2id.
-- **Timing leaks:** comparing digests or MACs with a non-constant-time check can leak information byte by byte.
+- **Timing leaks:** a secret-dependent early-exit comparison can leak information under a repeatable timing oracle. Delegating HMAC verification to WebCrypto avoids a hand-written string comparison, but the WebCrypto specification does not guarantee constant-time behavior.
 - **Over-truncation:** shortening a digest below the needed security level weakens collision and preimage resistance.
 - **Hash is not authentication:** a bare hash only protects integrity when its full input is trusted; authenticating data needs a keyed construction like HMAC.
 

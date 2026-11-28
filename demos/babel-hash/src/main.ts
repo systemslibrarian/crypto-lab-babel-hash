@@ -294,9 +294,9 @@ function renderShell(): void {
           <aside class="cl-hero-why" aria-label="Why it matters">
             <span class="cl-hero-why-label">WHY IT MATTERS</span>
             <p class="cl-hero-why-text">
-              Using a raw Merkle–Damgård hash as a MAC lets attackers forge valid tags without the secret — a
-              flaw that shipped in real APIs. Knowing which construction to reach for is the difference between an
-              authenticated message and a spoofable one.
+              Using the raw prefix construction <code>H(secret ∥ message)</code> with a Merkle–Damgård hash lets
+              attackers forge valid tags without the secret. The attack is about that prefix-MAC construction,
+              not every use of a Merkle–Damgård hash.
             </p>
           </aside>
         </div>
@@ -783,7 +783,9 @@ async function renderHmacPanel(): Promise<void> {
       <div class="card">
         <h3>Attacker’s fake continuation</h3>
         ${copyableHex(attempt.forgery, 'attacker forgery attempt')}
-        <p class="small muted">The same length-extension math runs against the HMAC tag — and the server still rejects it.</p>
+        <p class="small muted">The verifier checks this fake tag against the exact forged payload from the attack recipe, including SHA-256 glue padding:</p>
+        <pre class="digest-block hmac-forged-payload">${bytesToHex(attempt.forgedPayload)}</pre>
+        <p class="small muted">The same byte-for-byte length-extension attempt still fails against HMAC.</p>
       </div>
       <div class="card">
         <h3>When to use HMAC</h3>
@@ -796,13 +798,13 @@ async function renderHmacPanel(): Promise<void> {
     </div>
 
     <div class="callout warn small" style="margin-top: 1rem;">
-      <strong>One more rule:</strong> compare MAC tags in <strong>constant time</strong>. A verifier that
-      bails on the first mismatched byte leaks, through its timing, how much of a guessed tag was
-      correct — enough to forge one byte at a time. This panel never compares tags itself: it hands
-      the tag to <code>SubtleCrypto.verify</code> and reports whatever that returns. Browser engines
-      implement that comparison with a timing-safe routine, though note the Web Crypto specification
-      only defines the result, not the timing — the guarantee you can rely on is "do not hand-roll
-      <code>a === b</code> over tag strings," which is exactly what delegating to the platform avoids.
+      <strong>One more rule:</strong> MAC verification should avoid secret-dependent early exits. A
+      repeatable timing oracle can support incremental tag guesses. This panel never compares tags
+      itself: it delegates to <code>SubtleCrypto.verify</code> and reports the boolean result. The
+      <a href="https://www.w3.org/TR/webcrypto-2/#hmac-operations" target="_blank" rel="noopener noreferrer">Web Crypto specification</a>
+      defines that result but does <strong>not</strong> promise constant-time behavior, so timing
+      resistance remains an implementation and deployment property. HMAC's construction-level
+      security result is separate; see <a href="https://eprint.iacr.org/2006/043" target="_blank" rel="noopener noreferrer">Bellare's proof</a>.
     </div>
   `;
 
@@ -852,9 +854,9 @@ function renderComparisonPanel(): void {
           <tr><td>Output size</td><td>256 bits</td><td>256 bits</td><td>256 bits</td></tr>
           <tr><td>Construction</td><td>Merkle–Damgård</td><td>Sponge / Keccak</td><td>Tree</td></tr>
           <tr><td>Internal state</td><td>256-bit chaining value</td><td>1600-bit sponge state</td><td>Wide compression state / tree fan-out</td></tr>
-          <tr><td>Length extension</td><td>Vulnerable</td><td>Immune</td><td>Immune</td></tr>
-          <tr><td>Quantum note</td><td>Grover reduces brute-force to ~128-bit security</td><td>Same ~128-bit post-Grover</td><td>Same ~128-bit post-Grover</td></tr>
-          <tr><td>Speed note</td><td>Solid baseline</td><td>Usually slower in software</td><td>Fastest of the three</td></tr>
+          <tr><td>Classic prefix length extension</td><td>Vulnerable</td><td>Not exposed by fixed SHA3-256 output</td><td>Not exposed by fixed BLAKE3 output</td></tr>
+          <tr><td>Generic preimage search</td><td>Grover lowers 256-bit brute force to about 128 bits</td><td>Same generic 128-bit post-Grover estimate</td><td>Same generic 128-bit post-Grover estimate</td></tr>
+          <tr><td>Speed note</td><td>Native WebCrypto in this page</td><td>Portable JavaScript in this page</td><td>Designed for high throughput; rank varies by implementation</td></tr>
         </tbody>
       </table>
       </div>
