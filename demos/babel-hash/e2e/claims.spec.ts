@@ -532,7 +532,7 @@ test('a shared link carrying an empty secret still explains the HMAC tab', async
 /* 4. Benchmark — every measured statistic checked against its own row */
 /* ================================================================== */
 
-test('the 1 MB benchmark reports throughput consistent with the time it measured', async ({ page }) => {
+test('the 1 MiB benchmark reports throughput consistent with the time it measured', async ({ page }) => {
   await boot(page);
   await openTab(page, 'comparison');
 
@@ -546,37 +546,61 @@ test('the 1 MB benchmark reports throughput consistent with the time it measured
   const rows = table.locator('tbody tr');
   await expect(rows).toHaveCount(3);
 
-  const measured: Array<{ label: string; timeMs: number; mbps: number }> = [];
+  const measured: Array<{ label: string; timeMs: number; mibps: number }> = [];
   for (let index = 0; index < 3; index += 1) {
     const cells = await rows.nth(index).locator('td').allTextContents();
     const [label, time, throughput, digest] = cells.map(squash);
 
     const timeMs = numberFrom(time, /^([\d.]+) ms$/u);
-    const mbps = numberFrom(throughput, /^([\d.]+) MB\/s$/u);
+    const mibps = numberFrom(throughput, /^([\d.]+) MiB\/s$/u);
     expect(timeMs).toBeGreaterThan(0);
 
-    // 1 MB in timeMs milliseconds is 1000/timeMs MB/s. The rendered time is
+    // 1 MiB in timeMs milliseconds is 1000/timeMs MiB/s. The rendered time is
     // rounded to 2dp, so allow that rounding but nothing else.
-    expect(Math.abs(mbps - 1000 / timeMs) / mbps).toBeLessThan(0.05);
+    expect(Math.abs(mibps - 1000 / timeMs) / mibps).toBeLessThan(0.05);
 
     // The digest preview is a real 16-hex-character prefix, not a placeholder.
     expect(digest).toMatch(/^[0-9a-f]{16}…$/u);
 
-    measured.push({ label, timeMs, mbps });
+    measured.push({ label, timeMs, mibps });
   }
 
   expect(measured.map((row) => row.label)).toEqual(['SHA-256', 'SHA3-256', 'BLAKE3']);
 
   // Throughput must rank inversely to time — the same data, so the fastest
-  // pass is necessarily the highest MB/s.
+  // pass is necessarily the highest MiB/s.
   const byTime = [...measured].sort((a, b) => a.timeMs - b.timeMs);
-  const bySpeed = [...measured].sort((a, b) => b.mbps - a.mbps);
+  const bySpeed = [...measured].sort((a, b) => b.mibps - a.mibps);
   expect(byTime.map((row) => row.label)).toEqual(bySpeed.map((row) => row.label));
 
-  // All three digests are over the same 1 MB buffer but from different
+  // All three digests are over the same 1 MiB buffer but from different
   // functions, so they must differ.
   const previews = await rows.locator('td:nth-child(4)').allTextContents();
   expect(new Set(previews.map(squash)).size).toBe(3);
+});
+
+test('a failed benchmark rerun clears stale data and preserves its failure status', async ({ page }) => {
+  await boot(page);
+  await openTab(page, 'comparison');
+  await expect(page.locator('#panel-comparison')).toContainText('Benchmark complete', {
+    timeout: 60_000
+  });
+
+  await page.evaluate(() => {
+    SubtleCrypto.prototype.digest = async () => {
+      throw new Error('controlled benchmark failure');
+    };
+  });
+  await page.locator('#run-benchmark').click();
+  await expect(page.locator('#run-benchmark')).toBeEnabled({ timeout: 60_000 });
+
+  await expect(page.locator('#panel-comparison')).toContainText(
+    'Benchmark finished with unavailable algorithms: SHA-256 is unavailable'
+  );
+  const sha256Cells = page.locator('#benchmark-rows tr').first().locator('td');
+  await expect(sha256Cells.nth(1)).toHaveText('—');
+  await expect(sha256Cells.nth(2)).toHaveText('—');
+  await expect(sha256Cells.nth(3)).toHaveText('pending');
 });
 
 /* ================================================================== */

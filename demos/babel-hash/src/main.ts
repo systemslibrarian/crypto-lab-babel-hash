@@ -28,7 +28,7 @@ type TabId = 'avalanche' | 'length' | 'hmac' | 'comparison' | 'portfolio';
 
 type BenchmarkResult = {
   timeMs: number;
-  mbps: number;
+  mibps: number;
   digest: string;
 };
 
@@ -81,7 +81,7 @@ const state = {
   benchmark: {
     running: false,
     completed: false,
-    status: 'Ready to benchmark 1 MB of random data in-browser.',
+    status: 'Ready to benchmark 1 MiB of random data in-browser.',
     results: {} as Partial<Record<HashAlgorithm, BenchmarkResult>>
   }
 };
@@ -173,7 +173,7 @@ function setActiveTab(tabId: TabId): void {
     panel.setAttribute('aria-hidden', String(!active));
   });
 
-  // Run the 1 MB benchmark lazily, the first time the comparison tab is opened,
+  // Run the 1 MiB benchmark lazily, the first time the comparison tab is opened,
   // so it never janks initial page load.
   if (tabId === 'comparison' && !state.benchmark.running && !state.benchmark.completed) {
     void runBenchmark();
@@ -825,7 +825,7 @@ function renderComparisonPanel(): void {
       <tr>
         <td>${ALGORITHM_LABELS[algorithm]}</td>
         <td>${result ? `${result.timeMs.toFixed(2)} ms` : '—'}</td>
-        <td>${result ? `${result.mbps.toFixed(2)} MB/s` : '—'}</td>
+        <td>${result ? `${result.mibps.toFixed(2)} MiB/s` : '—'}</td>
         <td><code>${result ? `${result.digest.slice(0, 16)}…` : 'pending'}</code></td>
       </tr>
     `;
@@ -873,7 +873,7 @@ function renderComparisonPanel(): void {
     </div>
 
     <div class="panel" style="margin-top: 1rem;">
-      <h2>Live 1 MB benchmark</h2>
+      <h2>Live 1 MiB benchmark</h2>
       <p class="muted">${state.benchmark.status}</p>
       <div class="callout warn small">
         <strong>Read this before trusting the numbers:</strong> SHA-256 runs in the browser's
@@ -883,7 +883,7 @@ function renderComparisonPanel(): void {
         fastest of the three.
       </div>
       <div class="button-row">
-        <button type="button" id="run-benchmark" class="primary" ${state.benchmark.running ? 'disabled aria-disabled="true"' : ''} aria-label="Run 1 MB hash benchmark">
+        <button type="button" id="run-benchmark" class="primary" ${state.benchmark.running ? 'disabled aria-disabled="true"' : ''} aria-label="Run 1 MiB hash benchmark">
           ${state.benchmark.running ? 'Benchmark running…' : 'Run benchmark'}
         </button>
       </div>
@@ -942,11 +942,15 @@ async function runBenchmark(): Promise<void> {
   }
 
   state.benchmark.running = true;
+  // A rerun is a new measurement. Retire every previous row before doing any
+  // work so a failed algorithm can never inherit an earlier successful value.
+  state.benchmark.results = {};
   state.benchmark.status = `Benchmark running… ${BENCHMARK_WARMUP_RUNS} warmup + ${BENCHMARK_TIMED_RUNS} timed passes per algorithm.`;
   renderComparisonPanel();
 
   const data = getRandomBytes(1024 * 1024);
-  const megabytes = data.length / (1024 * 1024);
+  const mebibytes = data.length / (1024 * 1024);
+  const unavailable: string[] = [];
 
   for (const algorithm of ALGORITHMS) {
     await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
@@ -970,12 +974,14 @@ async function runBenchmark(): Promise<void> {
       const timeMs = median(samples);
       state.benchmark.results[algorithm] = {
         timeMs,
-        mbps: megabytes / (timeMs / 1000),
+        mibps: mebibytes / (timeMs / 1000),
         digest
       };
       state.benchmark.status = `${ALGORITHM_LABELS[algorithm]}: median ${timeMs.toFixed(2)} ms over ${BENCHMARK_TIMED_RUNS} runs.`;
     } catch (error) {
-      state.benchmark.status = `${ALGORITHM_LABELS[algorithm]} is unavailable in this runtime: ${String(error)}`;
+      const failure = `${ALGORITHM_LABELS[algorithm]} is unavailable in this runtime: ${String(error)}`;
+      unavailable.push(failure);
+      state.benchmark.status = failure;
     }
 
     renderComparisonPanel();
@@ -983,7 +989,9 @@ async function runBenchmark(): Promise<void> {
 
   state.benchmark.running = false;
   state.benchmark.completed = true;
-  state.benchmark.status = `Benchmark complete — median of ${BENCHMARK_TIMED_RUNS} timed runs (after ${BENCHMARK_WARMUP_RUNS} warmup). Exact rankings depend on the browser and implementation path.`;
+  state.benchmark.status = unavailable.length > 0
+    ? `Benchmark finished with unavailable algorithms: ${unavailable.join(' ')} Successful rows report the median of ${BENCHMARK_TIMED_RUNS} timed runs after ${BENCHMARK_WARMUP_RUNS} warmup.`
+    : `Benchmark complete — median of ${BENCHMARK_TIMED_RUNS} timed runs (after ${BENCHMARK_WARMUP_RUNS} warmup). Exact rankings depend on the browser and implementation path.`;
   renderComparisonPanel();
 }
 

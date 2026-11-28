@@ -418,7 +418,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   // lazily the first time), and the button is disabled while it runs. Wait for
   // that pass to finish before clicking, or the click races a disabled control.
   await expect(page.locator('#run-benchmark')).toBeEnabled();
-  await expect(page.locator('#benchmark-rows')).toContainText('MB/s');
+  await expect(page.locator('#benchmark-rows')).toContainText('MiB/s');
   await scan(page, `${theme} / benchmark complete`);
 
   await page.locator('#run-benchmark').click();
