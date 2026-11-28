@@ -8,7 +8,7 @@
 
 - Understanding three modern 256-bit hash functions side by side: SHA-256 (Merkle–Damgård), SHA3-256 (sponge/Keccak), and BLAKE3 (tree).
 - Seeing the avalanche effect — how flipping one input bit changes roughly 50% of the output bits.
-- Teaching the SHA-256 length-extension weakness and why HMAC-SHA256 fixes it.
+- Comparing the raw prefix construction `SHA-256(secret || message)` with the standardized HMAC-SHA256 construction for message authentication.
 - Do NOT use this as a production hashing library — it is a teaching demo, not a hardened implementation.
 
 ## Live Demo
@@ -28,7 +28,7 @@ The demo computes SHA-256, SHA3-256, and BLAKE3 over your input and visualizes t
 ## Real-World Usage
 
 - SHA-256 underpins TLS certificate signatures and Bitcoin proof-of-work and addresses. Git is the near-miss: its object identifiers are still SHA-1 by default (hardened against SHAttered since Git 2.13), with SHA-256 available as an opt-in repository format (`git init --object-format=sha256`, recorded as `extensions.objectFormat = sha256`). Git no longer calls it experimental — the [Git 2.42 release notes](https://github.com/git/git/blob/v2.42.0/Documentation/RelNotes/2.42.0.txt) (August 2023) "tone down the warning on SHA-256 repositories being an experimental curiosity" — but the current [`git init` documentation](https://git-scm.com/docs/git-init) still states: "At present, there is no interoperability between SHA-256 repositories and SHA-1 repositories."
-- HMAC-SHA256 authenticates API requests, signed cookies/JWTs, and TLS records.
+- HMAC-SHA256 is used by the HS256 algorithm for signed JWTs and by some TLS 1.2 record suites. TLS 1.3 protects application records with AEAD. [RFC 7518 §3.2](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.2) and [RFC 8446 §5.2](https://www.rfc-editor.org/rfc/rfc8446.html#section-5.2).
 - SHA3-256 is the NIST-standardized Keccak variant (FIPS 202, August 2015).
 - Ethereum's `keccak256` is *not* SHA3-256: it is the original, pre-standardization Keccak-256, which pads with the `0x01` suffix instead of FIPS 202's `0x06` domain separator. Same permutation, different digests for the same input.
 - BLAKE3 is used where high-throughput hashing matters, such as content-addressed storage and file-integrity tooling.
