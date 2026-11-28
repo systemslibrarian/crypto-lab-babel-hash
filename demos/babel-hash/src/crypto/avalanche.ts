@@ -26,6 +26,18 @@ export function flipBitBytes(input: string, bitPosition: number): Uint8Array {
   return modifiedBytes;
 }
 
+const strictUtf8 = new TextDecoder('utf-8', { fatal: true });
+
+export function isValidUtf8(bytes: Uint8Array): boolean {
+  try {
+    strictUtf8.decode(bytes);
+    return true;
+  } catch (error) {
+    if (error instanceof TypeError) return false;
+    throw error;
+  }
+}
+
 export function flipBit(input: string, bitPosition: number): string {
   return bytesToUtf8(flipBitBytes(input, bitPosition));
 }
