@@ -18,7 +18,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'e60b20d949b3a1b42d6de6128c3386bf0cff1c3e' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == '76b9887e4d75306b8344f84340ffad968e2d0841' }}
 
 jobs:
   build:
@@ -28,15 +28,24 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Verify the reviewed application commit
+      - name: Verify the reviewed source
         if: env.REVIEWED_FIX == 'true'
+        shell: bash
         run: |
-          test "$(git rev-parse HEAD^)" = '8e5ffbf45068f281a008280fde550c64b55b1731'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml'
+          test "$(git rev-parse HEAD^)" = '76b9887e4d75306b8344f84340ffad968e2d0841'
+          expected=$(printf '%b' 'README.md\ndemos/babel-hash/e2e/claims.spec.ts\ndemos/babel-hash/src/main.ts\ndemos/babel-hash/src/styles.css')
+          actual=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml')
+          test "$actual" = "$expected"
+          sha256sum --check <<'CHECKSUMS'
+          a3ea42bbef3a433441a0ebccc1fcaefca7fc04e76a2d8c9040190a8a735d6a0a  README.md
+          bd9f2f371e456ab7796ed2da678d97d9570b4636166cdf0f58b2d55c977214fe  demos/babel-hash/e2e/claims.spec.ts
+          7842af01b2033fab9b25ba53620787fa9b27d0293d8ad5b295fd2b2a3c7a696c  demos/babel-hash/src/main.ts
+          7456d4cb355cc509542e8b0b0875844d762dc2e520076c6819c09aea089539d2  demos/babel-hash/src/styles.css
+          CHECKSUMS
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version: ${{ env.REVIEWED_FIX == 'true' && '24.22.3' || '24' }}
           cache: npm
           cache-dependency-path: demos/babel-hash/package-lock.json
 
@@ -66,7 +75,6 @@ jobs:
         run: npx vite build
 
       - name: Install Playwright browser
-        if: env.REVIEWED_FIX != 'true'
         working-directory: demos/babel-hash
         run: npx playwright install --with-deps chromium
 
@@ -75,13 +83,18 @@ jobs:
         working-directory: demos/babel-hash
         run: npm run test:a11y
 
+      - name: Reviewed avalanche browser and keyboard accessibility checks
+        if: env.REVIEWED_FIX == 'true'
+        working-directory: demos/babel-hash
+        run: npx playwright test e2e/claims.spec.ts --grep 'digest targets|avalanche counter|flip-position labels|all three hash functions'
+
       - name: Compare the complete site with the tested build
         if: env.REVIEWED_FIX == 'true'
         working-directory: demos/babel-hash/dist
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '886a16a90247c24233fc368dae70ce2c6a4122c874605d184b5645b71ff67e2e'
+          test "${actual%% *}" = '9b66c5098796a583e9afa5f41f3a73b8015ca91af7225d519d132b7864690cac'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: demos/babel-hash/dist

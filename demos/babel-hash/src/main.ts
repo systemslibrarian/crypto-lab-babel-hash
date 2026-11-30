@@ -390,7 +390,7 @@ async function renderAvalanchePanel(announceMode: 'stats' | 'none' = 'stats'): P
           <ul>
             <li>Each output grid contains all <strong>256 digest bits</strong>, read left to right, top to bottom.</li>
             <li>Amber cells are the bits that changed after the selected input bit flip.</li>
-            <li>Hover any bit for its position; click a changed bit for a short explanation.</li>
+            <li>Point to a bit for its position. Activate it for an explanation.</li>
             <li>SHA-256, SHA3-256, and BLAKE3 should all land close to <strong>50%</strong> — that is the avalanche effect.</li>
           </ul>
         </div>
@@ -1153,7 +1153,8 @@ function wireEvents(): void {
       state.avalanche.selectedBitNote = changed
         ? `${algorithm.toUpperCase()} output bit ${outputBit} flipped because changing input bit ${inputBit} diffused through many rounds of mixing.`
         : `${algorithm.toUpperCase()} output bit ${outputBit} stayed the same for this particular input flip, while many neighboring bits changed.`;
-      void renderAvalanchePanel('none');
+      const note = document.querySelector('#avalanche-bit-note');
+      if (note) note.textContent = state.avalanche.selectedBitNote;
       announce(state.avalanche.selectedBitNote, true);
     }
   });

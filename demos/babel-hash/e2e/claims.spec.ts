@@ -733,3 +733,25 @@ test('empty input has no avalanche measurement and typing resumes a real bit fli
   await input.fill('');
   await expect(page.locator('#panel-avalanche .stat-chip, .dist-chart')).toHaveCount(0);
 });
+
+for (const width of [320, 380, 1280]) {
+  test(`digest targets meet the 24px minimum and preserve keyboard focus at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await boot(page);
+    const targets = page.locator('#panel-avalanche button[data-output-bit]');
+    await expect(targets).toHaveCount(512);
+    const minSize = await targets.evaluateAll((buttons) => {
+      return Math.min(...buttons.map(button => {
+        const bounds = button.getBoundingClientRect();
+        return Math.min(bounds.width, bounds.height);
+      }));
+    });
+    expect(minSize).toBeGreaterThanOrEqual(24);
+    const changedBit = page.locator('#panel-avalanche button[data-changed="true"]').first();
+    await changedBit.focus();
+    await page.keyboard.press('Enter');
+    await expect(changedBit).toBeFocused();
+    await expect(page.locator('#avalanche-bit-note')).toContainText('flipped because');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  });
+}

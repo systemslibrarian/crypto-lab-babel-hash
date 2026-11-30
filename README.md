@@ -23,7 +23,7 @@ The demo computes SHA-256, SHA3-256, and BLAKE3 over your input and visualizes t
 - **Wrong tool for passwords:** plain hashes are deliberately fast; password storage needs a slow KDF such as bcrypt, scrypt, or Argon2id.
 - **Timing leaks:** a secret-dependent early-exit comparison can leak information under a repeatable timing oracle. Delegating HMAC verification to WebCrypto avoids a hand-written string comparison, but the WebCrypto specification does not guarantee constant-time behavior.
 - **Over-truncation:** shortening a digest below the needed security level weakens collision and preimage resistance.
-- **Hash is not authentication:** a bare hash only protects integrity when its full input is trusted; authenticating data needs a keyed construction like HMAC.
+- **Hash is not authentication:** compare a fresh digest of the data with an expected digest obtained separately from a trusted or authenticated source. A bare digest does not authenticate the sender. Use a MAC or digital signature when the source must be authenticated.
 
 ## Real-World Usage
 
