@@ -117,3 +117,19 @@ real compiler/lint rejection controls without relaxing existing checks.
 The live demo links [2026/232](https://eprint.iacr.org/2026/232) and [2026/1120](https://eprint.iacr.org/2026/1120), distinguishes reported reduced-round results from standard full-round SHA-2, and identifies the September result as a preprint. This lab does not verify the pair itself; the linked Collision Vault exhibit now provides that execution under explicit conventions.
 
 The supplied 36-step SHA-256 Table 2 pair is now verified in [Collision Vault](https://systemslibrarian.github.io/crypto-lab-collision-vault/#sha2-pair-verifier), with exact IV/step/padding conventions, mutation controls and full SHA-256 contrast. This lab still computes its own full-round hashes and does not execute the paper attack.
+
+## Attack Challenge
+
+Students write their own length-extension attack in JavaScript, in the shared
+Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
+commit). Each game draws a fresh secret; the program wins only with a tag the
+verifier accepts on a message it never had tagged.
+
+- **SHA-256(secret ‖ message), length published:** resuming the hash from the
+  tag forges every game.
+- **Length hidden:** sweeping 25 lengths against the verifier still forges
+  every game.
+- **HMAC-SHA-256 control:** the same program scores 0.
+
+The game, the predictions and the checker's 14 tested mutations are in
+[docs/attack-challenge.md](docs/attack-challenge.md).

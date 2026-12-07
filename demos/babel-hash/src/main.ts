@@ -23,6 +23,7 @@ import {
   type HashAlgorithm,
   utf8ToBytes
 } from './crypto/hash';
+import { mountForgeChallenge } from './student-challenge';
 
 type TabId = 'avalanche' | 'length' | 'hmac' | 'comparison' | 'portfolio';
 
@@ -1363,6 +1364,7 @@ function readStateFromHash(): void {
 async function boot(): Promise<void> {
   readStateFromHash();
   renderShell();
+  mountForgeChallenge(document.getElementById('reduced-sha2')!);
   wireEvents();
   setActiveTab(state.activeTab);
   renderLengthExtensionPanel();

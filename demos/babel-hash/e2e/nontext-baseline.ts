@@ -19,8 +19,6 @@ export const NONTEXT_BASELINE: Record<
 > = {
   "control-boundary|a.cl-btn": { ratio: 1.46, required: 3.0, unverified: false },
   "control-boundary|button#run-distribution": { ratio: 1.44, required: 3.0, unverified: false },
-  "control-boundary|button.bit-cell.bit-0": { ratio: 1.93, required: 3.0, unverified: false },
-  "control-boundary|button.bit-cell.bit-1": { ratio: 1.62, required: 3.0, unverified: false },
   "control-boundary|button.copy-btn": { ratio: 1.37, required: 3.0, unverified: false },
   "control-boundary|button.sweep-chip": { ratio: 1.45, required: 3.0, unverified: false }
 };

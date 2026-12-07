@@ -28,5 +28,12 @@ export default tseslint.config(
     languageOptions: {
       globals: { ...globals.node }
     }
+  },
+  {
+    // Node-run checks for the pinned shared student runner and its challenge mutations.
+    files: ['scripts/check-runner-pin.mjs', 'tests/runner-pin.node.mjs', 'mutations/**/*.mjs'],
+    languageOptions: {
+      globals: { ...globals.node }
+    }
   }
 );

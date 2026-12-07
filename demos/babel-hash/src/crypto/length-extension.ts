@@ -182,6 +182,11 @@ export function sha256PrefixMac(secret: string, message: string): string {
   return sha256DigestHex(utf8ToBytes(`${secret}${message}`));
 }
 
+/** SHA-256(secret || message) over raw bytes, for the student challenge. */
+export function sha256PrefixMacBytes(secret: Uint8Array, message: Uint8Array): string {
+  return sha256DigestHex(concatBytes(secret, message));
+}
+
 export function lengthExtensionForge(
   originalMAC: string,
   originalMessage: string,

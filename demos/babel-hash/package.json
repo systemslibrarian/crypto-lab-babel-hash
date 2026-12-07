@@ -11,23 +11,25 @@
     "test": "vitest run",
     "test:a11y": "playwright test",
     "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-babel-hash --ref main",
-    "test:tooling": "node --test tests/tooling.node.mjs"
+    "test:tooling": "node --test tests/tooling.node.mjs",
+    "test:student-mutations": "node mutations/check-student-challenge.mjs"
   },
   "dependencies": {
-    "@noble/hashes": "^2.4.0"
+    "@noble/hashes": "^2.4.0",
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.64.0",
     "@types/node": "^26.6.5",
+    "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "^10.12.0",
     "globals": "^17.13.0",
     "jsdom": "^30.1.2",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "typescript-eslint": "^8.71.1",
     "vite": "^8.3.4",
-    "vitest": "^5.0.4",
-    "@typescript/native": "npm:typescript@7.0.2"
+    "vitest": "^5.0.4"
   }
 }

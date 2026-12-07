@@ -424,7 +424,8 @@ input[type='range'] {
   aspect-ratio: 1;
   border-radius: 0.25rem;
   background-color: #314255;
-  border: 1px solid rgba(255, 255, 255, 0.04);
+  /* WCAG 1.4.11: a visible edge, about 5:1 against the page, so each bit is a delineated control. */
+  border: 1px solid #7d93ad;
   cursor: pointer;
   min-width: 24px;
   min-height: 24px;
@@ -757,3 +758,36 @@ pre {
   white-space: nowrap;
   border: 0;
 }
+
+/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
+#attack-challenge.student-workspace {
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--panel);
+  --student-surface: var(--panel);
+  --student-surface-2: var(--panel-strong);
+  --student-surface-3: var(--bg);
+  --student-border: var(--border);
+  --student-border-strong: var(--control-border);
+  --student-text: var(--input-text);
+  --student-text-dim: var(--muted);
+  --student-text-muted: var(--muted);
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent);
+  --student-accent-ink: #081018;
+  --student-neutral: var(--muted);
+  --student-neutral-bg: var(--panel-strong);
+  --student-warning: var(--amber);
+  --student-warning-bg: var(--bg);
+  --student-alarm: var(--red);
+  --student-alarm-bg: var(--bg);
+  --student-alarm-ink: var(--red);
+  --student-ok: var(--green);
+  --student-ok-bg: var(--bg);
+  --student-ok-ink: var(--green);
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }
+#attack-challenge.student-workspace select { appearance: auto; background-image: none; }
+/* The page's own buttons paint a blue gradient image over any background colour; the runner's buttons use flat tokens. */
+#attack-challenge.student-workspace button { background-image: none; }
