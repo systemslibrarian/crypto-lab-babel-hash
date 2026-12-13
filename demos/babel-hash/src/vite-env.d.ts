@@ -1,4 +1,5 @@
 declare module '*.css';
+declare module '*?raw' { const source: string; export default source; }
 
 declare module '@noble/hashes/blake3.js' {
   export function blake3(data: Uint8Array): Uint8Array;

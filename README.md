@@ -118,12 +118,13 @@ The live demo links [2026/232](https://eprint.iacr.org/2026/232) and [2026/1120]
 
 The supplied 36-step SHA-256 Table 2 pair is now verified in [Collision Vault](https://systemslibrarian.github.io/crypto-lab-collision-vault/#sha2-pair-verifier), with exact IV/step/padding conventions, mutation controls and full SHA-256 contrast. This lab still computes its own full-round hashes and does not execute the paper attack.
 
-## Attack Challenge
+## Challenge
 
-Students write their own length-extension attack in JavaScript, in the shared
-Crypto Lab student runner (`crypto-lab-hidden-bit`, pinned at a reviewed
-commit). Each game draws a fresh secret; the program wins only with a tag the
-verifier accepts on a message it never had tagged.
+Students write their own length-extension attack in Python using
+`forge(oracle) -> tuple[bytes, bytes]`, in the shared Crypto Lab runner pinned
+to an immutable reviewed commit. Each game draws a fresh secret; the program
+wins only with a raw 32-byte tag the verifier accepts on a message it never had
+tagged. The browser loads the self-hosted Pyodide runtime only on the first run.
 
 - **SHA-256(secret ‖ message), length published:** resuming the hash from the
   tag forges every game.
@@ -131,5 +132,11 @@ verifier accepts on a message it never had tagged.
   every game.
 - **HMAC-SHA-256 control:** the same program scores 0.
 
-The game, the predictions and the checker's 14 tested mutations are in
-[docs/attack-challenge.md](docs/attack-challenge.md).
+The downloadable dependency-free kit is in `demos/babel-hash/python/`. The
+game, predictions, fixtures, source list, and checker's 14 tested mutations are
+in [docs/attack-challenge.md](docs/attack-challenge.md).
+
+## Primary Sources
+
+The live Further reading section and the demo README list the same five sources
+by exhibit: FIPS 180-4 ([doi:10.6028/nist.fips.180-4](https://doi.org/10.6028/nist.fips.180-4)), FIPS 202 ([doi:10.6028/nist.fips.202](https://doi.org/10.6028/nist.fips.202)), Dodis–Ristenpart–Shrimpton ([doi:10.1007/978-3-642-01001-9_22](https://doi.org/10.1007/978-3-642-01001-9_22)), Bellare ([doi:10.1007/s00145-014-9185-x](https://doi.org/10.1007/s00145-014-9185-x)), and Li et al. ([ePrint 2026/1120, no DOI](https://eprint.iacr.org/2026/1120)).

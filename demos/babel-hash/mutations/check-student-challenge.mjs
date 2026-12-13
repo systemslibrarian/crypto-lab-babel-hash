@@ -1,13 +1,13 @@
 /**
- * Student Attack Challenge: every mutation below breaks the CHALLENGER or the
+ * Student Challenge: every mutation below breaks the CHALLENGER or the
  * CHECKER (never the display), and each must be caught by a named owning
  * assertion in an executed test. Syntax, import and unrelated runtime failures
  * do not count. Adapted from crypto-lab-nonce-collision's runner of the same
  * name; the restored source must pass the same tests it passed before.
  *
- * Writes test-results/student-challenge-mutations.json as evidence.
+ * Writes the tracked docs evidence and a CI copy under test-results.
  */
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -26,15 +26,15 @@ const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'u
 const owners = {
   "scorer accepts a tagged message": "wins only for a valid tag on a message that was never tagged",
   "scorer accepts any tag": "wins only for a valid tag on a message that was never tagged",
-  "HMAC control uses the prefix MAC": "tags with SHA-256(secret || m) or HMAC-SHA-256, checked against node:crypto",
-  "prefix MAC keyed as a suffix": "tags with SHA-256(secret || m) or HMAC-SHA-256, checked against node:crypto",
+  "HMAC control uses the prefix MAC": "reproduces the shared prefix and HMAC fixture independently",
+  "prefix MAC keyed as a suffix": "reproduces the shared prefix and HMAC fixture independently",
   "biased secret length": "draws the secret length 16 when published, else uniformly in 8..32 by rejection",
   "secret length leaked": "hides the secret length unless the exercise publishes it",
   "verify always accepts": "verify answers the true verdict and counts against its limit",
   "33rd verify permitted": "verify answers the true verdict and counts against its limit",
   "fifth tag permitted": "tags at most 4 messages, and refuses malformed input with exact messages",
   "forgotten sticky failure": "verify answers the true verdict and counts against its limit",
-  "uppercase tag accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
+  "31-byte tag accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
   "oversized forgery accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
   "scored with a query outstanding": "rejects a result while a query is outstanding, and closes after finish",
   "game stays open after finish": "rejects a result while a query is outstanding, and closes after finish",
@@ -43,16 +43,16 @@ const owners = {
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
 const mutations = [
   ["scorer accepts a tagged message", [[C, "const won = isFresh && valid;", "const won = (isFresh || !isFresh) && valid;"]]],
-  ["scorer accepts any tag", [[C, "const won = isFresh && valid;", "const won = isFresh && (valid || forgery.tag.length === 64);"]]],
+  ["scorer accepts any tag", [[C, "const won = isFresh && valid;", "const won = isFresh && (valid || forgery.tag.length === 32);"]]],
   ["HMAC control uses the prefix MAC", [[C, "return mode === 'hmac' ? hmacHex(secret, message) : sha256PrefixMacBytes(secret, message);", "return mode === ('none' as MacMode) ? hmacHex(secret, message) : sha256PrefixMacBytes(secret, message);"]]],
   ["prefix MAC keyed as a suffix", [[C, ": sha256PrefixMacBytes(secret, message);", ": sha256PrefixMacBytes(message, secret);"]]],
   ["biased secret length", [[C, "if (v < 250) return 8 + (v % 25);", "return 8 + (v % 25);"]]],
   ["secret length leaked", [[C, "secretLength: mode === 'prefix-known' ? 16 : null }", "secretLength: secret.length }"]]],
-  ["verify always accepts", [[C, "return run(async () => (await macHex(mode, secret, candidate.message)) === candidate.tag);", "return run(async () => (await macHex(mode, secret, candidate.message)).length === candidate.tag.length);"]]],
+  ["verify always accepts", [[C, "return run(async () => equalBytes(hexToBytes(await macHex(mode, secret, candidate.message)), candidate.tag));", "return run(async () => candidate.tag.length === 32);"]]],
   ["33rd verify permitted", [[C, "if (verifies >= VERIFY_LIMIT) throw", "if (verifies > VERIFY_LIMIT) throw"]]],
   ["fifth tag permitted", [[C, "if (tags >= TAG_LIMIT) throw", "if (tags > TAG_LIMIT) throw"]]],
   ["forgotten sticky failure", [[C, "if (failure) throw failure;", "if (false) throw failure;"]]],
-  ["uppercase tag accepted", [[C, "!/^[0-9a-f]{64}$/.test(raw)", "!/^[0-9a-f]{64}$/i.test(raw) && raw !== 'ABC'"]]],
+  ["31-byte tag accepted", [[C, "if (tag.length !== 32) throw", "if (tag.length !== 31 && tag.length !== 32) throw"]]],
   ["oversized forgery accepted", [[C, "bytesArg(r.message, 'The forged message', MAX_FORGERY_BYTES)", "bytesArg(r.message, 'The forged message', MAX_FORGERY_BYTES + 1)"]]],
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
@@ -62,6 +62,7 @@ const evidence = {
   recordedAt: new Date().toISOString(),
   baselinePassed: 0,
   baselineBuildPassed: false,
+  baselineArtifactSha256: '',
   validationCommand: 'npm run build',
   sources: Object.fromEntries(Object.entries(originals).map(([file, text]) => [file, digest(text)])),
   testsSha256: Object.fromEntries(TESTS.map((file) => [file, digest(readFileSync(join(root, file), 'utf8'))])),
@@ -73,9 +74,29 @@ const evidence = {
   allKilled: false,
 };
 
+function artifactSha256() {
+  const dist = join(temporary, 'dist');
+  const files = [];
+  const walk = (directory) => {
+    for (const entry of readdirSync(directory).sort()) {
+      const path = join(directory, entry);
+      if (statSync(path).isDirectory()) walk(path);
+      else files.push(path);
+    }
+  };
+  walk(dist);
+  const hash = createHash('sha256');
+  for (const file of files) {
+    hash.update(file.slice(dist.length + 1));
+    hash.update(readFileSync(file));
+  }
+  return hash.digest('hex');
+}
+
 function requireBuild(label) {
   const result = spawnSync('npm', ['run', 'build'], { cwd: temporary, encoding: 'utf8', timeout: 300_000, maxBuffer: 16 * 1024 * 1024 });
   if (result.error || result.status !== 0) throw new Error(`${label} did not typecheck and build: ${result.error ?? result.stdout + result.stderr}`);
+  return artifactSha256();
 }
 
 function runTests() {
@@ -100,7 +121,7 @@ const SKIP = new Set(['node_modules', '.git', 'dist', 'test-results', 'playwrigh
 try {
   cpSync(root, temporary, { recursive: true, filter: (src) => !SKIP.has(src.slice(root.length + 1).split(/[\\/]/)[0]) });
   symlinkSync(join(root, 'node_modules'), join(temporary, 'node_modules'), 'dir');
-  requireBuild('Baseline');
+  evidence.baselineArtifactSha256 = requireBuild('Baseline');
   evidence.baselineBuildPassed = true;
   const baseline = runTests();
   if (baseline.code !== 0 || baseline.report.numPassedTests < 1) throw new Error('Baseline tests must pass before checking mutations.');
@@ -113,7 +134,8 @@ try {
       if (current.split(before).length !== 2) throw new Error(`Mutation anchor must occur exactly once: ${name}`);
       writeFileSync(join(temporary, file), current.replace(before, after));
     }
-    requireBuild(`Mutation ${name}`);
+    const mutantArtifactSha256 = requireBuild(`Mutation ${name}`);
+    if (mutantArtifactSha256 === evidence.baselineArtifactSha256) throw new Error(`Mutation ${name} did not change the production artifact hash.`);
     const result = runTests();
     if (result.code === 0) throw new Error(`SURVIVED: ${name}`);
     const owner = result.failedAssertions.find((test) => test.name.endsWith(owners[name]));
@@ -127,23 +149,31 @@ try {
       otherFailures: result.failedAssertions.filter((t) => t !== owner).map((t) => t.name),
       typecheckPassed: true,
       buildPassed: true,
+      baselineArtifactSha256: evidence.baselineArtifactSha256,
+      mutantArtifactSha256,
       mutatedSha256: Object.fromEntries(edits.map(([file]) => [file, digest(readFileSync(join(temporary, file), 'utf8'))])),
       killed: true,
     });
     console.log(`KILLED: ${name} (${owner.name}).`);
   }
   restoreAll();
-  requireBuild('Restoration');
+  const restoredArtifactSha256 = requireBuild('Restoration');
   const restored = runTests();
   evidence.restoredPassed = restored.report.numPassedTests;
   evidence.restored = restored.code === 0 && evidence.restoredPassed === evidence.baselinePassed
+    && restoredArtifactSha256 === evidence.baselineArtifactSha256
     && Object.entries(originals).every(([file, text]) => digest(readFileSync(join(temporary, file), 'utf8')) === digest(text)
       && digest(readFileSync(join(root, file), 'utf8')) === digest(text));
   if (!evidence.restored) throw new Error('The restored tests or original source integrity check failed.');
+  evidence.restoredArtifactSha256 = restoredArtifactSha256;
   evidence.allKilled = evidence.mutations.length === mutations.length;
   console.log(`All ${mutations.length} challenger and checker mutations were detected by executed tests; restored source passes ${evidence.restoredPassed} tests.`);
 } finally {
   mkdirSync(join(root, 'test-results'), { recursive: true });
-  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), JSON.stringify(evidence, null, 2) + '\n');
+  const contents = JSON.stringify(evidence, null, 2) + '\n';
+  writeFileSync(join(root, 'test-results/student-challenge-mutations.json'), contents);
+  const evidenceDirectory = resolve(root, '..', '..', 'docs', 'evidence');
+  mkdirSync(evidenceDirectory, { recursive: true });
+  writeFileSync(join(evidenceDirectory, 'student-challenge-mutations.json'), contents);
   rmSync(temporary, { recursive: true, force: true });
 }

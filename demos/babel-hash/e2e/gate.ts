@@ -122,7 +122,7 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
 
   // The app renders itself into #app, so an empty shell would otherwise scan
   // clean. Assert the tab strip and the first panel's own controls exist.
-  await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(5);
+  await expect(page.locator('[role="tablist"] [role="tab"]')).toHaveCount(6);
   await expect(page.locator('#avalanche-algorithm')).toBeVisible();
   await expect(page.locator('.bit-grid').first()).toBeVisible();
 

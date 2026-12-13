@@ -23,9 +23,9 @@ import {
   type HashAlgorithm,
   utf8ToBytes
 } from './crypto/hash';
-import { mountForgeChallenge } from './student-challenge';
+import { readingSectionMarkup } from './reading';
 
-type TabId = 'avalanche' | 'length' | 'hmac' | 'comparison' | 'portfolio';
+type TabId = 'avalanche' | 'length' | 'hmac' | 'comparison' | 'portfolio' | 'challenge';
 
 type BenchmarkResult = {
   timeMs: number;
@@ -45,7 +45,8 @@ const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'length', label: '2. Length extension' },
   { id: 'hmac', label: '3. HMAC saves the day' },
   { id: 'comparison', label: '4. Algorithm comparison' },
-  { id: 'portfolio', label: '5. Portfolio thread' }
+  { id: 'portfolio', label: '5. Portfolio thread' },
+  { id: 'challenge', label: 'Challenge' }
 ];
 
 const DEFAULT_SECRET = 'kingdom42';
@@ -90,6 +91,26 @@ const state = {
 let avalancheRenderToken = 0;
 let hmacRenderToken = 0;
 let announceTimer = 0;
+let challengeMounting: Promise<void> | undefined;
+
+function ensureChallengeMounted(): Promise<void> {
+  if (challengeMounting) return challengeMounting;
+  const panel = document.getElementById('challenge');
+  if (!(panel instanceof HTMLElement)) return Promise.reject(new Error('Missing #challenge panel.'));
+  panel.setAttribute('aria-busy', 'true');
+  panel.innerHTML = '<p role="status">Loading Challenge…</p>';
+  challengeMounting = import('./student-challenge')
+    .then(({ mountForgeChallenge }) => {
+      mountForgeChallenge(panel);
+      panel.removeAttribute('aria-busy');
+    })
+    .catch((cause: unknown) => {
+      panel.removeAttribute('aria-busy');
+      panel.innerHTML = '<p role="alert">The Challenge interface could not be loaded. Reload the page and try again.</p>';
+      throw cause;
+    });
+  return challengeMounting;
+}
 
 /**
  * Route screen-reader updates through one persistent live region instead of
@@ -162,6 +183,7 @@ const BIT_GRID_LEGEND = `
 
 function setActiveTab(tabId: TabId): void {
   state.activeTab = tabId;
+  if (tabId === 'challenge') void ensureChallengeMounted();
   document.querySelectorAll<HTMLButtonElement>('[data-tab-target]').forEach((button) => {
     const active = button.dataset.tabTarget === tabId;
     button.classList.toggle('active', active);
@@ -303,6 +325,8 @@ function renderShell(): void {
         </div>
       </div>
 
+      <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
+
       <nav class="tabs" role="tablist" aria-label="Demo tabs">
         ${TABS.map(
           (tab, index) => `<button
@@ -311,7 +335,7 @@ function renderShell(): void {
             role="tab"
             id="tab-${tab.id}"
             data-tab-target="${tab.id}"
-            aria-controls="panel-${tab.id}"
+            aria-controls="${tab.id === 'challenge' ? 'challenge' : `panel-${tab.id}`}"
             aria-selected="${index === 0}"
             tabindex="${index === 0 ? '0' : '-1'}"
           >${tab.label}</button>`
@@ -323,7 +347,7 @@ function renderShell(): void {
       <main id="main-content" tabindex="-1">
         ${TABS.map(
           (tab, index) => `<section
-            id="panel-${tab.id}"
+            id="${tab.id === 'challenge' ? 'challenge' : `panel-${tab.id}`}"
             class="tab-panel${index === 0 ? ' active' : ''}"
             role="tabpanel"
             tabindex="0"
@@ -1282,6 +1306,12 @@ function writeStateToHash(): void {
 
   window.clearTimeout(hashWriteTimer);
   hashWriteTimer = window.setTimeout(() => {
+    if (state.activeTab === 'challenge') {
+      if (!window.location.hash.startsWith('#share=') && window.location.hash !== '#challenge') {
+        window.history.replaceState(null, '', '#challenge');
+      }
+      return;
+    }
     const params = new URLSearchParams();
     params.set('t', state.activeTab);
     params.set('ai', state.avalanche.input);
@@ -1314,6 +1344,14 @@ function clampInt(value: string | null, min: number, max: number, fallback: numb
 function readStateFromHash(): void {
   if (typeof window === 'undefined' || !window.location.hash) {
     return;
+  }
+
+  const directChallenge = new Set(['#challenge', '#attack-challenge', '#student-adversary']);
+  if (directChallenge.has(window.location.hash) || window.location.hash.startsWith('#share=')) {
+    state.activeTab = 'challenge';
+    if (window.location.hash !== '#challenge' && !window.location.hash.startsWith('#share=')) {
+      window.history.replaceState(null, '', '#challenge');
+    }
   }
 
   const params = new URLSearchParams(window.location.hash.slice(1));
@@ -1364,13 +1402,26 @@ function readStateFromHash(): void {
 async function boot(): Promise<void> {
   readStateFromHash();
   renderShell();
-  mountForgeChallenge(document.getElementById('reduced-sha2')!);
+  const reading = document.createElement('section');
+  reading.id = 'lecture-reading';
+  reading.className = 'lecture-reading';
+  reading.setAttribute('aria-labelledby', 'lecture-reading-title');
+  reading.innerHTML = readingSectionMarkup();
+  document.getElementById('app')!.insertAdjacentElement('afterend', reading);
   wireEvents();
+  window.addEventListener('hashchange', () => {
+    if (['#challenge', '#attack-challenge', '#student-adversary'].includes(window.location.hash) || window.location.hash.startsWith('#share=')) {
+      if (!window.location.hash.startsWith('#share=') && window.location.hash !== '#challenge') window.history.replaceState(null, '', '#challenge');
+      setActiveTab('challenge');
+      requestAnimationFrame(() => document.getElementById('challenge')?.scrollIntoView({ block: 'start' }));
+    }
+  });
   setActiveTab(state.activeTab);
   renderLengthExtensionPanel();
   renderComparisonPanel();
   renderPortfolioPanel();
   await Promise.allSettled([renderAvalanchePanel(), renderHmacPanel()]);
+  document.documentElement.setAttribute('data-app-ready', 'true');
 }
 
 void boot();

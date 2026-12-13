@@ -759,8 +759,8 @@ pre {
   border: 0;
 }
 
-/* Student Attack Challenge: the runner reads --student-* tokens; map them onto this lab's palette. */
-#attack-challenge.student-workspace {
+/* Shared Challenge and reading surfaces mapped onto this lab's palette. */
+#challenge.student-workspace {
   --student-bg: var(--bg);
   --student-bg-raised: var(--panel);
   --student-surface: var(--panel);
@@ -787,7 +787,39 @@ pre {
   margin-top: 1.5rem;
   min-width: 0;
 }
-:where(#attack-challenge.student-workspace) button { width: auto; margin-top: 0; }
-#attack-challenge.student-workspace select { appearance: auto; background-image: none; }
+:where(#challenge.student-workspace) button { width: auto; margin-top: 0; }
+#challenge.student-workspace select { appearance: auto; background-image: none; }
 /* The page's own buttons paint a blue gradient image over any background colour; the runner's buttons use flat tokens. */
-#attack-challenge.student-workspace button { background-image: none; }
+#challenge.student-workspace button { background-image: none; }
+
+.challenge-callout {
+  margin: 0.8rem 0 1rem;
+  border: 1px solid var(--control-border);
+  border-left: 4px solid var(--accent);
+  border-radius: 0.7rem;
+  background: var(--panel);
+}
+
+.challenge-callout a {
+  display: block;
+  padding: 0.75rem 1rem;
+  color: var(--input-text);
+  font-weight: 700;
+  text-decoration-thickness: 0.1em;
+  text-underline-offset: 0.2em;
+}
+
+.lecture-reading {
+  width: min(1180px, calc(100% - 2rem));
+  margin: 1.5rem auto;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 0.85rem;
+  background: var(--panel);
+  color: var(--input-text);
+}
+
+.lecture-reading h2 { margin-top: 0; }
+.reading-list { display: grid; gap: 1rem; padding-left: 1.3rem; }
+.reading-refs { display: block; color: var(--accent); font-weight: 700; }
+.reading-why { margin: 0.35rem 0 0; color: var(--muted); }

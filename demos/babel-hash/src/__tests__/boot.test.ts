@@ -18,13 +18,14 @@ describe('app boot', () => {
 
   it('mounts the tab bar with every demo tab', () => {
     const tabs = document.querySelectorAll('[role="tab"]');
-    expect(tabs).toHaveLength(5);
+    expect(tabs).toHaveLength(6);
   });
 
-  it('renders all five tab panels', () => {
+  it('renders all five exhibit panels and the final Challenge tab', () => {
     for (const id of ['avalanche', 'length', 'hmac', 'comparison', 'portfolio']) {
       expect(document.querySelector(`#panel-${id}`)).not.toBeNull();
     }
+    expect(document.querySelector('#challenge')).not.toBeNull();
   });
 
   it('exposes the editable server secret in the length-extension panel', () => {

@@ -10,7 +10,7 @@
  *   hmac           HMAC-SHA-256 under the same kind of secret (the control)
  */
 import type { StudentGame, StudentQuery } from 'crypto-lab-hidden-bit/experiments';
-import { bytesToHex } from '../crypto/hash';
+import { bytesToHex, hexToBytes } from '../crypto/hash';
 import { sha256PrefixMacBytes } from '../crypto/length-extension';
 
 export type MacMode = 'prefix-known' | 'prefix' | 'hmac';
@@ -54,12 +54,25 @@ function bytesArg(raw: unknown, name: string, max: number): Uint8Array {
   if (raw.length < 1 || raw.length > max) throw new RangeError(`${name} must have 1 to ${max} bytes.`);
   return raw.slice();
 }
-function tagArg(raw: unknown): string {
-  if (typeof raw !== 'string' || !/^[0-9a-f]{64}$/.test(raw)) throw new TypeError('A tag must be 64 lowercase hexadecimal digits.');
-  return raw;
+function tagBytes(raw: unknown): Uint8Array {
+  const tag = bytesArg(raw, 'A tag', 32);
+  if (tag.length !== 32) throw new TypeError('A tag must contain exactly 32 bytes.');
+  return tag;
 }
 
-export interface Forgery { message: Uint8Array; tag: string }
+export interface Forgery { message: Uint8Array; tag: Uint8Array }
+
+function equalBytes(left: Uint8Array, right: Uint8Array): boolean {
+  return left.length === right.length && left.every((byte, index) => byte === right[index]);
+}
+
+function verifyTuple(raw: unknown): Forgery {
+  if (!Array.isArray(raw) || raw.length !== 2) throw new TypeError('verify expects (message, tag).');
+  return {
+    message: bytesArg(raw[0], 'The message to verify', MAX_FORGERY_BYTES),
+    tag: tagBytes(raw[1]),
+  };
+}
 
 export async function createForgeChallenge(mode: MacMode, platform: MacPlatform = webPlatform): Promise<StudentGame<Forgery>> {
   if (!MODES.includes(mode)) throw new TypeError('Unknown construction.');
@@ -95,9 +108,11 @@ export async function createForgeChallenge(mode: MacMode, platform: MacPlatform 
   const parseResult = (raw: unknown): Forgery => {
     checkOpen();
     try {
-      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new TypeError('Return { message, tag }.');
+      if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) throw new TypeError('forge(oracle) must return (message, tag), both bytes.');
       const r = raw as Record<string, unknown>;
-      return { message: bytesArg(r.message, 'The forged message', MAX_FORGERY_BYTES), tag: tagArg(r.tag) };
+      const keys = Object.keys(r);
+      if (keys.length !== 2 || !keys.includes('message') || !keys.includes('tag')) throw new TypeError('forge(oracle) must return (message, tag), both bytes.');
+      return { message: bytesArg(r.message, 'The forged message', MAX_FORGERY_BYTES), tag: tagBytes(r.tag) };
     } catch (error) {
       return fail(error);
     }
@@ -121,8 +136,8 @@ export async function createForgeChallenge(mode: MacMode, platform: MacPlatform 
           return fail(error);
         }
         return run(async () => {
-          const tag = await macHex(mode, secret, message);
-          transcript.push({ method: 'tag', input: `${message.length} bytes`, output: `${tag.slice(0, 16)}…` });
+          const tag = hexToBytes(await macHex(mode, secret, message));
+          transcript.push({ method: 'tag', input: `${message.length} bytes`, output: `${bytesToHex(tag).slice(0, 16)}…` });
           return tag;
         });
       },
@@ -130,15 +145,13 @@ export async function createForgeChallenge(mode: MacMode, platform: MacPlatform 
         checkOpen();
         let candidate: Forgery;
         try {
-          if (typeof arg !== 'object' || arg === null || Array.isArray(arg)) throw new TypeError('verify expects { message, tag }.');
-          const r = arg as Record<string, unknown>;
-          candidate = { message: bytesArg(r.message, 'The message to verify', MAX_FORGERY_BYTES), tag: tagArg(r.tag) };
+          candidate = verifyTuple(arg);
           if (verifies >= VERIFY_LIMIT) throw new RangeError(`This game verifies at most ${VERIFY_LIMIT} candidates.`);
           verifies += 1;
         } catch (error) {
           return fail(error);
         }
-        return run(async () => (await macHex(mode, secret, candidate.message)) === candidate.tag);
+        return run(async () => equalBytes(hexToBytes(await macHex(mode, secret, candidate.message)), candidate.tag));
       },
     }),
     parseResult,
@@ -147,7 +160,7 @@ export async function createForgeChallenge(mode: MacMode, platform: MacPlatform 
       if (pending !== 0) return fail(new Error('Await every oracle query before returning an answer.'));
       closed = true;
       const isFresh = !tagged.has(bytesToHex(forgery.message));
-      const valid = (await macHex(mode, secret, forgery.message)) === forgery.tag;
+      const valid = equalBytes(hexToBytes(await macHex(mode, secret, forgery.message)), forgery.tag);
       const won = isFresh && valid;
       if (verifies > 0) transcript.push({ method: 'verify', input: `${verifies} candidate${verifies === 1 ? '' : 's'}`, output: 'accept / reject' });
       return {

@@ -4,6 +4,11 @@ coverage/
 .vite/
 screenshots/
 
+# Native Python Challenge kit environment and bytecode.
+python/.venv/
+python/__pycache__/
+python/**/*.py[cod]
+
 # Playwright artifacts
 test-results/
 playwright-report/

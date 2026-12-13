@@ -4,7 +4,7 @@
 
 ## What It Is
 
-`babel-hash` is a browser lab for **SHA-256**, **SHA3-256**, **BLAKE3**, and **HMAC-SHA256**. It demonstrates the avalanche effect, shows a practical length extension forgery against bare `SHA-256(secret || message)`, and contrasts that failure mode with HMAC. These primitives solve integrity and message-authentication problems by producing deterministic tags or digests that are hard to invert or forge. The security model here is symmetric cryptography: unkeyed hash functions for integrity/fingerprinting and keyed HMAC for authentication.
+`babel-hash` is a browser lab for **SHA-256**, **SHA3-256**, **BLAKE3**, and **HMAC-SHA256**. It demonstrates the avalanche effect, shows a practical length extension forgery against bare `SHA-256(secret || message)`, contrasts that failure mode with HMAC, and includes a Python Challenge where students measure their own forgery. These primitives solve integrity and message-authentication problems by producing deterministic tags or digests that are hard to invert or forge. The security model here is symmetric cryptography: unkeyed hash functions for integrity/fingerprinting and keyed HMAC for authentication.
 
 ## When to Use It
 
@@ -16,7 +16,41 @@
 
 ## Live Demo
 
-[Live demo on GitHub Pages](https://systemslibrarian.github.io/crypto-lab-babel-hash/) runs fully in the browser. You can select the algorithm, edit message inputs, flip an exact input bit with the bit-position slider, and — with the *Run one flip per input bit* control — chart the full avalanche distribution to see that the ~50% figure is an average, not a coincidence. In the length-extension walkthrough you set the server's secret yourself, watch the forgery track it, and use *Sweep lengths 1–32* to show that keeping the secret's length private is no defense. The HMAC tab submits the exact forged bytes, including glue padding, to `SubtleCrypto.verify`; WebCrypto defines the boolean result but does not guarantee constant-time behavior. The interface includes tabs for Avalanche, Length extension, HMAC, and a comparison panel with a 1 MiB in-browser benchmark (median of several timed runs after a warmup pass). The active tab and your inputs are encoded in the URL, so any particular walkthrough is shareable and reload-safe.
+[Live demo on GitHub Pages](https://systemslibrarian.github.io/crypto-lab-babel-hash/) runs fully in the browser. You can select the algorithm, edit message inputs, flip an exact input bit with the bit-position slider, and — with the *Run one flip per input bit* control — chart the full avalanche distribution to see that the ~50% figure is an average, not a coincidence. In the length-extension walkthrough you set the server's secret yourself, watch the forgery track it, and use *Sweep lengths 1–32* to show that keeping the secret's length private is no defense. The HMAC tab submits the exact forged bytes, including glue padding, to `SubtleCrypto.verify`; WebCrypto defines the boolean result but does not guarantee constant-time behavior. The interface includes tabs for Avalanche, Length extension, HMAC, Comparison, Reduced SHA-2, and Challenge. The comparison panel has a 1 MiB in-browser benchmark (median of several timed runs after a warmup pass). The active tab and your inputs are encoded in the URL, so any particular walkthrough is shareable and reload-safe.
+
+## Exhibits
+
+1. **Avalanche** — flip one input bit and compare SHA-256, SHA3-256, and BLAKE3.
+2. **Length extension** — resume SHA-256 from a visible prefix-MAC tag and sweep an unknown secret length.
+3. **HMAC control** — submit the same forged bytes to HMAC-SHA256 and observe rejection.
+4. **Comparison** — compare construction, output width, length-extension behavior, and measured browser throughput.
+5. **Reduced SHA-2** — keep reduced-step collision results separate from standard full-round SHA-256.
+6. **Challenge** — implement `forge(oracle) -> tuple[bytes, bytes]` in Python and measure it against two vulnerable prefix-MAC games and an HMAC control.
+
+## Python Challenge kit
+
+Download `babel-hash-python-kit.zip` from the Challenge panel, or work directly in [`python/`](./python/). The dependency-free kit mirrors the browser oracle and includes the starter, worked SHA-256 continuation, independent MAC fixtures, and a native runner. Each trial draws a fresh secret; a win requires a valid 32-byte tag on a message the student did not ask the oracle to tag.
+
+## Build & Verify
+
+```bash
+npm test                                      # 46 unit tests
+python3 -m unittest discover -s python/tests -v  # 5 kit tests
+npm run test:tooling                          # repository/toolchain controls
+npm run build                                 # TypeScript plus production Vite build
+npm run test:a11y                             # 33 production-browser tests
+npm run test:student-mutations                # 14 Challenge mutations
+```
+
+The browser suite covers the production build, game claims, legacy deep links, lazy Pyodide loading, timeout recovery, sharing, Further reading, and axe scans at desktop and narrow viewports.
+
+## Primary Sources
+
+- **Avalanche and SHA-256:** National Institute of Standards and Technology (US), “Secure hash standard,” FIPS 180-4 (2015), [doi:10.6028/nist.fips.180-4](https://doi.org/10.6028/nist.fips.180-4).
+- **Avalanche and SHA3-256:** National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” FIPS 202 (2015), [doi:10.6028/nist.fips.202](https://doi.org/10.6028/nist.fips.202).
+- **Length extension and Challenge:** Y. Dodis, T. Ristenpart, and T. Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” LNCS (2009), pp. 371–388, [doi:10.1007/978-3-642-01001-9_22](https://doi.org/10.1007/978-3-642-01001-9_22).
+- **HMAC control and Challenge:** M. Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” *Journal of Cryptology* 28(4) (2015), pp. 844–878, [doi:10.1007/s00145-014-9185-x](https://doi.org/10.1007/s00145-014-9185-x).
+- **Reduced SHA-2:** Y. Li, Z. Zhang, M. Li, F. Liu, H. Qian, and J. Zhu, “Pushing Collision Attacks on SHA-2 to 39 Steps,” Cryptology ePrint Archive 2026/1120 (2026), [official source (no DOI)](https://eprint.iacr.org/2026/1120).
 
 ## How to Run Locally
 

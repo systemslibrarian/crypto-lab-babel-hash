@@ -1,0 +1,6 @@
+{
+  "secret": "000102030405060708090a0b0c0d0e0f",
+  "message": "757365723d6775657374",
+  "prefix_tag": "22bba32e96c5c166ba3f117b14949d1a1d75215bec81db07ea61afc9f6fad243",
+  "hmac_tag": "9ef32462cffcc8bab28548d6aea73509491167f71c65bce82db9b99a36b2a95f"
+}
