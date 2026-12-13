@@ -1,82 +1,91 @@
 {
-  "recordedAt": "2026-12-07T20:52:25.521Z",
-  "baselinePassed": 10,
+  "recordedAt": "2026-12-13T07:19:09.917Z",
+  "baselinePassed": 11,
   "baselineBuildPassed": true,
+  "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
   "validationCommand": "npm run build",
   "sources": {
-    "src/challenge/forge-challenge.ts": "7242a3c3f37643f7eef8f87cc7acdc5ce8ab38a982f13f5902604e4e8f524cc9"
+    "src/challenge/forge-challenge.ts": "0745c8fa9e062a75be1af5263b2ffc399fd91315bdb58a42af74836e93542d69"
   },
   "testsSha256": {
-    "src/__tests__/forge-challenge.test.ts": "daba3f4004765488bf894bc25b64a9aee4b90d359966bbe54a4609e01a467e50"
+    "src/__tests__/forge-challenge.test.ts": "3da5973f30dd53225862ae32fe06c2ddc397c73396987ed3bf944bc131d8bcc9"
   },
-  "runnerSha256": "0f34ec879d4b12019b349ab53f3eb8efc150ad2a082acf9bab831bdc281ae9e4",
+  "runnerSha256": "cca9746331bec48309655812ac172347aaec7560d26e2c4bb253137e5cf3d897",
   "sharedRunner": {
-    "resolved": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6",
-    "integrity": "sha512-w1iHeoynHD4Bjuyv01Vcgbtt3vgHykq8zE3jpe9Nfpyo1TNEHzctvEN3wl8muwrKHmoIIAz7GwNfJJpsvMW9gA=="
+    "resolved": "git+ssh://git@github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8",
+    "integrity": "sha512-5S1yDr3Xif6/Ps52uUXmHxkPPZN7HIDRRDOT/iXcAAL0mqEoVEHqjWgyUPlIXJ76ZjORxd5aqcA3pzFp/V/Ozg=="
   },
   "mutations": [
     {
       "name": "scorer accepts a tagged message",
-      "owner": "forgery challenger wins only for a valid tag on a message that was never tagged",
+      "owner": "forgery challenger wins only for a valid raw tag on a message that was never tagged",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:51:58\n    at async file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:89:67\n    at async file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "78068485c3c49a333c4386e24ddfc7a0ab5be2bec677dab0d712245371039c1c",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "275a9c28e90854cf3a3447eec9771ce27fc2e75b09123e4b049e5530b616788f"
+        "src/challenge/forge-challenge.ts": "bf7aa33381b86231586cdbcbb8b5d8df962c648135d0ac4f59bfb3a71b07291c"
       },
       "killed": true
     },
     {
       "name": "scorer accepts any tag",
-      "owner": "forgery challenger wins only for a valid tag on a message that was never tagged",
+      "owner": "forgery challenger wins only for a valid raw tag on a message that was never tagged",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:56:73\n    at async file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:94:92\n    at async file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
       ],
       "otherFailures": [
-        "worked program forges no HMAC game"
+        "worked program derivation forges no HMAC game"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "0ab25ed39ffa7a89cbd926fcba72dbb9baed369424b96a9f7e66b68023a4f2d3",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "064435cb26c22fd97f84d1ac1957182b1eebbb9904f53c68120891f6f2d6fade"
+        "src/challenge/forge-challenge.ts": "d0717234d1ed1195a0be376f5b22d6e1aca3b678820db2e876143104b9da973a"
       },
       "killed": true
     },
     {
       "name": "HMAC control uses the prefix MAC",
-      "owner": "forgery challenger tags with SHA-256(secret || m) or HMAC-SHA-256, checked against node:crypto",
+      "owner": "forgery challenger reproduces the shared prefix and HMAC fixture independently",
       "failureMessages": [
-        "AssertionError: expected 'db8e9ee266a6c93b3c3db2bffba37a2a4834f…' to be 'f6f0213e4458741530c70d7d806864e20b0a8…' // Object.is equality\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:44:36\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
+        "AssertionError: expected '22bba32e96c5c166ba3f117b14949d1a1d752…' to be '9ef32462cffcc8bab28548d6aea7350949116…' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:76:74\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
       ],
       "otherFailures": [
-        "worked program forges no HMAC game"
+        "worked program derivation forges no HMAC game"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "1f9502d162a144a1abdfc104a1a16a03ba96a562ad29e1b90c5d5d4258951a97",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "39d7ff06f72a8dbb5d33c2971077b5c772aa65d40bc8f54298c61b53ac9fd3ad"
+        "src/challenge/forge-challenge.ts": "bf788f5cfbfa9b6af5ac9507a5cf763609273a34a56867cb1377a7c6e4771e61"
       },
       "killed": true
     },
     {
       "name": "prefix MAC keyed as a suffix",
-      "owner": "forgery challenger tags with SHA-256(secret || m) or HMAC-SHA-256, checked against node:crypto",
+      "owner": "forgery challenger reproduces the shared prefix and HMAC fixture independently",
       "failureMessages": [
-        "AssertionError: expected '59dc32b6a8885a642d3515367728e11141190…' to be '7fd4b83abd1f332f00d2d164cbf6711592569…' // Object.is equality\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:42:38\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
+        "AssertionError: expected 'f834f3f1a5372d6a43ac388c6e73526a17cfa…' to be '22bba32e96c5c166ba3f117b14949d1a1d752…' // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:74:73\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
       ],
       "otherFailures": [
-        "forgery challenger wins only for a valid tag on a message that was never tagged",
-        "forgery challenger verify answers the true verdict and counts against its limit",
-        "worked program forges every game when the secret length is published",
-        "worked program forges every game when it must sweep the secret length"
+        "forgery challenger wins only for a valid raw tag on a message that was never tagged",
+        "forgery challenger verify answers the true tuple verdict and counts against its limit",
+        "worked program derivation forges every game when the secret length is published",
+        "worked program derivation forges every game when it must sweep the secret length"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "9cd183ca42cf339a06923d42241656bcd3f2325dc12d616981ee1797e03715dc",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "34997a17fb73d2844d121f6326a3b457e3685655e4ec5b0ae58c55c8e8de158f"
+        "src/challenge/forge-challenge.ts": "6268f15d30f5af9583641b6dedac990e7780036c0ae8eb2db234dbbd96c5788b"
       },
       "killed": true
     },
@@ -84,13 +93,15 @@
       "name": "biased secret length",
       "owner": "forgery challenger draws the secret length 16 when published, else uniformly in 8..32 by rejection",
       "failureMessages": [
-        "AssertionError: expected 8 to be 32 // Object.is equality\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:35:66\n    at file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35\n    at file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26\n    at file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/cl"
+        "AssertionError: expected 8 to be 32 // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:81:66\n    at file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:1632:35\n    at file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:26\n    at file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:3334:20\n    at new P"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "a4a7c8dbc136a52645974265d4a48462ed6cdfcceb30cd890528c6bc945fce7f",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "65d2b3488bfd12ee6de88fe9715a3bea53488c5ab5f13e75616b255eb0aeb1f9"
+        "src/challenge/forge-challenge.ts": "32142f5dac8d0924a0fa8cc15a3c82bdeae83d8b5ab67f8cacaac348ee214a15"
       },
       "killed": true
     },
@@ -98,43 +109,49 @@
       "name": "secret length leaked",
       "owner": "forgery challenger hides the secret length unless the exercise publishes it",
       "failureMessages": [
-        "AssertionError: expected { …(2) } to deeply equal { …(2) }\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:100:40\n    at async file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
+        "AssertionError: expected { …(2) } to deeply equal { …(2) }\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:142:45\n    at async file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "95a9632a208c4716574e6af00b9a9056e34182216485e3d5cdadb894f5dae739",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "a41774f26ce8ddb48133b0c0f70ae0af70d7b9ccbe3c1011be47a37b4d255575"
+        "src/challenge/forge-challenge.ts": "fb0eb1918efae9efb5f180fe48a6cba2c24bc0681c50f22acea4e7e796b04333"
       },
       "killed": true
     },
     {
       "name": "verify always accepts",
-      "owner": "forgery challenger verify answers the true verdict and counts against its limit",
+      "owner": "forgery challenger verify answers the true tuple verdict and counts against its limit",
       "failureMessages": [
-        "AssertionError: expected true to be false // Object.is equality\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:63:73\n    at async file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
+        "AssertionError: expected true to be false // Object.is equality\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/forge-challenge.test.ts:102:81\n    at async file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/run.Cm2sd7-x.js:2794:20"
       ],
       "otherFailures": [
-        "worked program forges every game when it must sweep the secret length"
+        "worked program derivation forges every game when it must sweep the secret length"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "cfbfbdb231f3545bbe467388854164792dabdc67b6f20962f8834d4a1804733d",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "f105b024c78089ee3c935ea98bfe817779cbce4f22e1cf5e5aecfd5aa0ecc42d"
+        "src/challenge/forge-challenge.ts": "4c28f69992d7f662194e0b4a94b4bc7f96bbded6a17b5a99df1a136b54ad8b87"
       },
       "killed": true
     },
     {
       "name": "33rd verify permitted",
-      "owner": "forgery challenger verify answers the true verdict and counts against its limit",
+      "owner": "forgery challenger verify answers the true tuple verdict and counts against its limit",
       "failureMessages": [
-        "Error: promise resolved \"false\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.t"
+        "Error: promise resolved \"false\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challen"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "09fbc4f0d5b5697edd1a5a1c5a4e603803bb6b098d8d547e6f822ada77433a90",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "7792192a9318b8c8ec411135e278b616c0f4be425df2b354f1e41e3c8a9c70da"
+        "src/challenge/forge-challenge.ts": "8c6fa2996ee796475a0c9ddfc06e22100e49371201f61dbb13135e2429932e1a"
       },
       "killed": true
     },
@@ -142,43 +159,49 @@
       "name": "fifth tag permitted",
       "owner": "forgery challenger tags at most 4 messages, and refuses malformed input with exact messages",
       "failureMessages": [
-        "Error: promise resolved \"'9514abe5ccb16a6abb125b80ae5e43acc77ad…'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/s"
+        "Error: promise resolved \"Uint8Array[ 149, 20, 171, 229, …(-171) ]\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjy"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "fde563c91525d13b8e8c8acc2a2232c249deea6fd55e73001995ef01aa263525",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "5fcc898003feb0b3fa082a48199d081d21fce35251e9e1c3baaedfe7cdddd30b"
+        "src/challenge/forge-challenge.ts": "57cd28edff60a12334b3626ab82c6decac3a37e34581e9e5df64197d3c87732e"
       },
       "killed": true
     },
     {
       "name": "forgotten sticky failure",
-      "owner": "forgery challenger verify answers the true verdict and counts against its limit",
+      "owner": "forgery challenger verify answers the true tuple verdict and counts against its limit",
       "failureMessages": [
-        "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.tes"
+        "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-chal"
       ],
       "otherFailures": [
         "forgery challenger rejects a result while a query is outstanding, and closes after finish"
       ],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "b62087d4096399fb72a463503c1ab6602f392380b16e089584545b963b46ae8e",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "2ea7e98e68491444f8a35a88f64aa11858b8a0da891df014f5ffee324c5c8d2e"
+        "src/challenge/forge-challenge.ts": "a19d53c499d1dec7c5051d100a92b6dd1c0b5a0a4b1f9131b6b3d38caed957fd"
       },
       "killed": true
     },
     {
-      "name": "uppercase tag accepted",
+      "name": "31-byte tag accepted",
       "owner": "forgery challenger tags at most 4 messages, and refuses malformed input with exact messages",
       "failureMessages": [
-        "Error: promise resolved \"false\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.t"
+        "Error: promise resolved \"false\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challen"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "edb9ec90ef2b64b66e68585f0af722e3a9d325ec0ae47e9ed26fbe5b5161c5ee",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "e9cc8522ac7768f6a5088508eb6ec85dbb3a5d650642950d0f5947715bae3754"
+        "src/challenge/forge-challenge.ts": "023858df7c8a48e1924863c6e5c6b894b3a446dbba4f4efb89fe4e2f140bf48b"
       },
       "killed": true
     },
@@ -186,13 +209,15 @@
       "name": "oversized forgery accepted",
       "owner": "forgery challenger tags at most 4 messages, and refuses malformed input with exact messages",
       "failureMessages": [
-        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2303:114)\n    at Proxy.<anonymous> (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:1958:14)\n    at Proxy.methodWrapper (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1737:25)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-challenge.test.ts:85:89\n    at async file:///home/cl"
+        "AssertionError: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2303:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:1958:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1737:25)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/babel-hash-challenge-mutations-uAFkIt/src/__tests__/"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "6997ebc092f99cf3e0016944492e3f15c672ea537e9d0cf029703849beff34fe",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "3d348149ea10053998bd7a4bf47871790baea3efb108b0da063217e99e6eb42f"
+        "src/challenge/forge-challenge.ts": "4e018d58d2c864c73d9737fcaecd14aace2b83841ca6be618aa7cacf2d2e5843"
       },
       "killed": true
     },
@@ -200,13 +225,15 @@
       "name": "scored with a query outstanding",
       "owner": "forgery challenger rejects a result while a query is outstanding, and closes after finish",
       "failureMessages": [
-        "Error: promise resolved \"{ won: false, …(4) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/src/__tests__/forge-c"
+        "Error: promise resolved \"{ won: false, …(4) }\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykjyrjtwjjwr0000gn/T/bab"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "99d2f87ed4c20b79a6475615121f57fff113498fe48fb88701eeee4af12215d0",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "cb62872d052cb6b6fb25e43878ed292f27097e0dd3c017f41e530b68aeca1991"
+        "src/challenge/forge-challenge.ts": "d53a8613669a03b21917b46fdbd19ec23a468614ef5e867e4e2b91b0e3e2ce8f"
       },
       "killed": true
     },
@@ -214,18 +241,21 @@
       "name": "game stays open after finish",
       "owner": "forgery challenger rejects a result while a query is outstanding, and closes after finish",
       "failureMessages": [
-        "Error: promise resolved \"'14e400a3de2a7e0d08bc3b71f24c4d3e694c9…'\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at _Assertion.propertyGetter (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/claude/src/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /tmp/babel-hash-challenge-mutations-pJ5FzD/s"
+        "Error: promise resolved \"Uint8Array[ 20, 228, 0, 163, 222, …(-9) ]\" instead of rejecting\n    at Assertion.__VITEST_REJECTS__ (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/vitest/dist/chunks/index.uwTEEBsB.js:2480:33)\n    at Assertion.propertyGetter (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1607:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///Users/gmcas/repos/crypto-lab-babel-hash/demos/babel-hash/node_modules/chai/index.js:1696:22)\n    at /private/var/folders/wz/rhjpp_9d3ql1ykj"
       ],
       "otherFailures": [],
       "typecheckPassed": true,
       "buildPassed": true,
+      "baselineArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97",
+      "mutantArtifactSha256": "6777e2c5bdb5608aa368808126b3a3dd30e610b7481cca836a4dd2f297c9284f",
       "mutatedSha256": {
-        "src/challenge/forge-challenge.ts": "0bb355459c3906ce9ee30ec07defdeae96648e1c40e8f6b45d5b72518974d9fd"
+        "src/challenge/forge-challenge.ts": "57208fc667139607dce2b0ac270e414cc10c6d0488278e055955b739ed3ee11b"
       },
       "killed": true
     }
   ],
-  "restoredPassed": 10,
+  "restoredPassed": 11,
   "restored": true,
-  "allKilled": true
+  "allKilled": true,
+  "restoredArtifactSha256": "b646b256dcaeed6a7bca455f286423b5340e3c0b09c07dc69e63e5524ad4fb97"
 }

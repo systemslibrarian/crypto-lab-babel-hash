@@ -24,16 +24,16 @@ const lockedRunner = JSON.parse(readFileSync(join(root, 'package-lock.json'), 'u
 
 /** Each mutation names the test title that must fail with an assertion. */
 const owners = {
-  "scorer accepts a tagged message": "wins only for a valid tag on a message that was never tagged",
-  "scorer accepts any tag": "wins only for a valid tag on a message that was never tagged",
+  "scorer accepts a tagged message": "wins only for a valid raw tag on a message that was never tagged",
+  "scorer accepts any tag": "wins only for a valid raw tag on a message that was never tagged",
   "HMAC control uses the prefix MAC": "reproduces the shared prefix and HMAC fixture independently",
   "prefix MAC keyed as a suffix": "reproduces the shared prefix and HMAC fixture independently",
   "biased secret length": "draws the secret length 16 when published, else uniformly in 8..32 by rejection",
   "secret length leaked": "hides the secret length unless the exercise publishes it",
-  "verify always accepts": "verify answers the true verdict and counts against its limit",
-  "33rd verify permitted": "verify answers the true verdict and counts against its limit",
+  "verify always accepts": "verify answers the true tuple verdict and counts against its limit",
+  "33rd verify permitted": "verify answers the true tuple verdict and counts against its limit",
   "fifth tag permitted": "tags at most 4 messages, and refuses malformed input with exact messages",
-  "forgotten sticky failure": "verify answers the true verdict and counts against its limit",
+  "forgotten sticky failure": "verify answers the true tuple verdict and counts against its limit",
   "31-byte tag accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
   "oversized forgery accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
   "scored with a query outstanding": "rejects a result while a query is outstanding, and closes after finish",
