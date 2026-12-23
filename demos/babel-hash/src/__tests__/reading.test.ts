@@ -6,8 +6,11 @@ import { READING_LIST, withReading } from '../reading';
 const expected = [
   '10.6028/nist.fips.180-4',
   '10.6028/nist.fips.202',
+  '10.1007/3-540-44750-4_1',
   '10.1007/978-3-642-01001-9_22',
   '10.1007/s00145-014-9185-x',
+  '10.1145/1455526.1455530',
+  '10.1007/978-3-032-25333-0_4',
 ] as const;
 
 /** The exhibits the reading notes name, with the element id of each on the page. */
@@ -28,8 +31,8 @@ describe('Further reading data', () => {
     expect(READING_LIST.flatMap((record) => record.doi ? [record.doi] : [])).toEqual(expected);
     expect(READING_LIST).toHaveLength(expected.length + 1);
     expect(READING_LIST.at(-1)).toMatchObject({ doi: null, officialSource: 'https://eprint.iacr.org/2026/1120' });
-    expect(READING_LIST.map((record) => record.catalogId)).toEqual(['CL18621', 'CL18620', 'EP2009-0177', 'EP2006-0043', 'CL5581']);
-    expect(READING_LIST.every((record) => record.checkedUtc === '2026-12-13')).toBe(true);
+    expect(READING_LIST.map((record) => record.catalogId)).toEqual(['CL18621', 'CL18620', 'CL14480', 'EP2009-0177', 'EP2006-0043', 'CL12008', 'CL5806', 'CL5581']);
+    expect(READING_LIST.map((record) => record.checkedUtc)).toEqual(['2026-12-13', '2026-12-13', '2026-12-23', '2026-12-13', '2026-12-13', '2026-12-23', '2026-12-23', '2026-12-13']);
   });
 
   it('names only real exhibit ids and keeps card prose free of decimal fractions', () => {

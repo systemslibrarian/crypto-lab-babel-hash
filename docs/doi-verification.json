@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-13",
-  "scope": "One bibliographic record per DOI in demos/babel-hash/src/reading.json, taken from the citations and the 13 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. The one entry without a DOI (Li et al., IACR ePrint 2026/1120, catalog CL5581) links to its ePrint page.",
+  "scope": "One bibliographic record per DOI in demos/babel-hash/src/reading.json, taken from the citations and the 13 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. The one entry without a DOI (Li et al., IACR ePrint 2026/1120, catalog CL5581) links to its ePrint page. The three records added on 23 December 2026 were checked against OpenAlex, as each record's metadataSource says.",
   "records": [
     {
       "doi": "10.6028/nist.fips.180-4",
@@ -27,6 +27,21 @@
       "citation": "National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” Federal Information Processing Standards Publication 202, 2015.",
       "metadataSource": "Crossref, as recorded in this repository on 13 December 2026",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/3-540-44750-4_1",
+      "title": "MDx-MAC and Building Fast MACs from Hash Functions",
+      "authors": [
+        "Bart Preneel",
+        "Paul C. van Oorschot"
+      ],
+      "year": 1995,
+      "venue": "Lecture Notes in Computer Science (Advances in Cryptology — CRYPTO ’95)",
+      "pages": "1-14",
+      "catalogId": "CL14480",
+      "citation": "Bart Preneel and Paul C. van Oorschot, “MDx-MAC and Building Fast MACs from Hash Functions,” Advances in Cryptology — CRYPTO ’95, Lecture Notes in Computer Science, vol. 963, 1995, pp. 1–14.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44750-4_1",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.1007/978-3-642-01001-9_22",
@@ -57,6 +72,39 @@
       "citation": "Mihir Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” Journal of Cryptology, 28(4), 2015, pp. 844–878.",
       "metadataSource": "Crossref, as recorded in this repository on 13 December 2026",
       "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1145/1455526.1455530",
+      "title": "Opportunities and Limits of Remote Timing Attacks",
+      "authors": [
+        "Scott A. Crosby",
+        "Dan S. Wallach",
+        "Rudolf H. Riedi"
+      ],
+      "year": 2009,
+      "venue": "ACM Transactions on Information and System Security, 12(3)",
+      "pages": "1-29",
+      "catalogId": "CL12008",
+      "citation": "Scott A. Crosby, Dan S. Wallach and Rudolf H. Riedi, “Opportunities and Limits of Remote Timing Attacks,” ACM Transactions on Information and System Security, 12(3), 2009, pp. 1–29.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/1455526.1455530",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/978-3-032-25333-0_4",
+      "title": "Collision Attacks on SHA-256 up to 37 Steps with Improved Trail Search",
+      "authors": [
+        "Zhuolong Zhang",
+        "Muzhou Li",
+        "Lei Gao",
+        "Meiqin Wang"
+      ],
+      "year": 2026,
+      "venue": "Lecture Notes in Computer Science (Advances in Cryptology – EUROCRYPT 2026)",
+      "pages": "91-120",
+      "catalogId": "CL5806",
+      "citation": "Zhuolong Zhang, Muzhou Li, Lei Gao and Meiqin Wang, “Collision Attacks on SHA-256 up to 37 Steps with Improved Trail Search,” Advances in Cryptology – EUROCRYPT 2026, Lecture Notes in Computer Science, 2026, pp. 91–120.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-032-25333-0_4",
+      "checkedUtc": "2026-12-23"
     }
   ]
 }

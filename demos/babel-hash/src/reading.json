@@ -17,6 +17,14 @@
   },
   {
     "label": "Exhibit 2 — length extension, Challenge",
+    "citation": "Bart Preneel and Paul C. van Oorschot, “MDx-MAC and Building Fast MACs from Hash Functions,” Advances in Cryptology — CRYPTO ’95, Lecture Notes in Computer Science, vol. 963, 1995, pp. 1–14.",
+    "doi": "10.1007/3-540-44750-4_1",
+    "catalogId": "CL14480",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 2 — length extension: Shows that the secret-prefix, secret-suffix and envelope methods of building a MAC from a hash function are unsatisfactory, and describes a forgery attack that applies to all iterated MACs. Challenge: The secret-prefix method it examines is the SHA-256(secret || message) tag of the two prefix-MAC games."
+  },
+  {
+    "label": "Exhibit 2 — length extension, Challenge",
     "citation": "Yevgeniy Dodis, Thomas Ristenpart and Thomas Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” Lecture Notes in Computer Science, 2009, pp. 371–388.",
     "doi": "10.1007/978-3-642-01001-9_22",
     "catalogId": "EP2009-0177",
@@ -30,6 +38,22 @@
     "catalogId": "EP2006-0043",
     "checkedUtc": "2026-12-13",
     "note": "Exhibit 3 — HMAC control: Section 1 and the security analyses explain the nested keyed construction and the conditional scope of its guarantee. Challenge: Gives the security result for HMAC that makes it the control here. A run with no wins shows only that this program fails; it is not a proof."
+  },
+  {
+    "label": "Exhibit 3 — HMAC control",
+    "citation": "Scott A. Crosby, Dan S. Wallach and Rudolf H. Riedi, “Opportunities and Limits of Remote Timing Attacks,” ACM Transactions on Information and System Security, 12(3), 2009, pp. 1–29.",
+    "doi": "10.1145/1455526.1455530",
+    "catalogId": "CL12008",
+    "checkedUtc": "2026-12-23",
+    "note": "Exhibit 3 — HMAC control: Measures how precisely an attacker can time a server’s responses: 15–100 μs across the Internet and as good as 100 ns over a local network. This tab’s rule that tag verification must avoid secret-dependent early exits guards against that kind of repeatable timing oracle."
+  },
+  {
+    "label": "Reduced-step SHA-2 research",
+    "citation": "Zhuolong Zhang, Muzhou Li, Lei Gao and Meiqin Wang, “Collision Attacks on SHA-256 up to 37 Steps with Improved Trail Search,” Advances in Cryptology – EUROCRYPT 2026, Lecture Notes in Computer Science, 2026, pp. 91–120.",
+    "doi": "10.1007/978-3-032-25333-0_4",
+    "catalogId": "CL5806",
+    "checkedUtc": "2026-12-23",
+    "note": "Reduced-step SHA-2 research: The published EUROCRYPT 2026 paper behind this block’s 37-step SHA-256 collision attacks, reached with an improved trail search. Full SHA-256 has 64 steps, so the result is not a full-round collision."
   },
   {
     "label": "Reduced-step SHA-2 research",
