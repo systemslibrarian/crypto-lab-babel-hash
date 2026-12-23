@@ -61,9 +61,9 @@ export const READING_DATA = {
       { paper: 'reduced', why: 'The introduction, comparison table and attack-analysis sections separate the reduced-step work factors from the supplied 36-step pair and from full SHA-256.' },
     ],
     challenge: [
-      { paper: 'sha256', why: 'The published digest words and padding rules are the state and length information resumed by the measured prefix-MAC forgery.' },
-      { paper: 'merkle', why: 'The secret-prefix analysis identifies the exact construction attacked by the two vulnerable games.' },
-      { paper: 'hmac', why: 'The HMAC result supplies the control boundary; a finite zero-win run demonstrates this program’s failure, not a proof.' },
+      { paper: 'sha256', why: 'Defines the SHA-256 padding and the hash value, which is the final hash state. The forgery in this Challenge continues from that state.' },
+      { paper: 'merkle', why: 'Discusses the secret-prefix construction, hash(secret || message), that the two SHA-256 games use.' },
+      { paper: 'hmac', why: 'Gives the security result for HMAC that makes it the control here. A run with no wins shows only that this program fails; it is not a proof.' },
     ],
   },
   labels: {

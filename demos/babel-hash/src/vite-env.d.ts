@@ -8,7 +8,7 @@ declare module '@noble/hashes/blake3.js' {
 declare module 'vitest' {
   export const describe: (name: string, fn: () => void) => void;
   export const it: {
-    (name: string, fn: () => void | Promise<void>): void;
+    (name: string, fn: () => void | Promise<void>, timeout?: number): void;
     each: <T>(cases: readonly T[]) => (name: string, fn: (testCase: T) => void | Promise<void>) => void;
   };
   export const beforeAll: (fn: () => void | Promise<void>) => void;

@@ -791,6 +791,10 @@ pre {
 #challenge.student-workspace select { appearance: auto; background-image: none; }
 /* The page's own buttons paint a blue gradient image over any background colour; the runner's buttons use flat tokens. */
 #challenge.student-workspace button { background-image: none; }
+/* Links to #challenge scroll the panel to the top of the window: keep its heading below the sticky site header. */
+#challenge { scroll-margin-top: 5rem; }
+/* Code fonts such as Fira Code draw ->, <= and == as one sign that a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 .challenge-callout {
   margin: 0.8rem 0 1rem;

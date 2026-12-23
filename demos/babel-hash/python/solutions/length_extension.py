@@ -1,3 +1,10 @@
+# Length extension on SHA-256(secret || message).
+#
+# SHA-256 hashes 64-byte blocks. Its output is its whole internal state after the
+# last block. So a tag is the state after secret || message || padding, and we can
+# go on hashing from it without knowing the secret.
+
+# The 64 SHA-256 round constants, from FIPS 180-4.
 K = (
     0x428A2F98, 0x71374491, 0xB5C0FBCF, 0xE9B5DBA5, 0x3956C25B, 0x59F111F1, 0x923F82A4, 0xAB1C5ED5,
     0xD807AA98, 0x12835B01, 0x243185BE, 0x550C7DC3, 0x72BE5D74, 0x80DEB1FE, 0x9BDC06A7, 0xC19BF174,
@@ -31,15 +38,21 @@ def _compress(state, block):
 
 
 def _padding(message_length):
+    """The padding SHA-256 adds after a message of message_length bytes."""
     zero_count = (56 - (message_length + 1) % 64) % 64
     return b"\x80" + b"\x00" * zero_count + (message_length * 8).to_bytes(8, "big")
 
 
 def _extend(observed_tag, message, extension, secret_length):
+    """The new message and its tag, for one guess of the secret length."""
+    # The tagged input was secret || message || glue. The glue padding depends on the
+    # secret length, so it is part of the new message that we send.
     glue = _padding(secret_length + len(message))
     processed = secret_length + len(message) + len(glue)
-    tail = extension + _padding(processed + len(extension))
+    # Load the eight 32-bit words of the tag as the state, then hash the extension
+    # and the final padding for the whole, longer input.
     state = tuple(int.from_bytes(observed_tag[offset:offset + 4], "big") for offset in range(0, 32, 4))
+    tail = extension + _padding(processed + len(extension))
     for offset in range(0, len(tail), 64):
         state = _compress(state, tail[offset:offset + 64])
     return message + glue + extension, b"".join(word.to_bytes(4, "big") for word in state)
@@ -50,9 +63,13 @@ def forge(oracle) -> tuple[bytes, bytes]:
     message = b"user=guest"
     extension = b"&admin=true"
     observed_tag = oracle.tag(message)
-    lengths = [info["secretLength"]] if info["secretLength"] is not None else range(8, 33)
-    for secret_length in lengths:
+    known = info["secretLength"]  # 16 in the first game, None when the length is hidden
+    if known:
+        return _extend(observed_tag, message, extension, known)
+    # Hidden length: try every length from 8 to 32 (25 guesses, within the 32 verify calls).
+    for secret_length in range(8, 33):
         candidate = _extend(observed_tag, message, extension, secret_length)
-        if info["secretLength"] is not None or oracle.verify(candidate):
+        if oracle.verify(candidate):
             return candidate
+    # No guess was accepted (this happens against HMAC): return a pair that will lose.
     return message + extension, observed_tag

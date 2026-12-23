@@ -29,17 +29,17 @@
 
 ## Python Challenge kit
 
-Download `babel-hash-python-kit.zip` from the Challenge panel, or work directly in [`python/`](./python/). The dependency-free kit mirrors the browser oracle and includes the starter, worked SHA-256 continuation, independent MAC fixtures, and a native runner. Each trial draws a fresh secret; a win requires a valid 32-byte tag on a message the student did not ask the oracle to tag.
+Download `babel-hash-python-kit.zip` from the Challenge panel, or work directly in [`python/`](./python/). The kit needs only Python 3.10 or newer. It has the starter, the worked SHA-256 continuation, the shared MAC fixture, the game in Python with the page's limits and messages, and `run_game.py`, which runs the student's program in a separate Python process with a 4-second limit per game, as the page does. Each game draws a fresh secret; a win needs a correct 32-byte tag on a message that the program never sent to `tag`.
 
 ## Build & Verify
 
 ```bash
-npm test                                      # 46 unit tests
-python3 -m unittest discover -s python/tests -v  # 5 kit tests
+npm test                                      # 50 unit tests; one of them runs the kit tests below
+python3 -m unittest discover -s python/tests -v  # 14 kit tests
 npm run test:tooling                          # repository/toolchain controls
 npm run build                                 # TypeScript plus production Vite build
-npm run test:a11y                             # 33 production-browser tests
-npm run test:student-mutations                # 14 Challenge mutations
+npm run test:a11y                             # 34 production-browser tests
+npm run test:student-mutations                # 20 Challenge mutations
 ```
 
 The browser suite covers the production build, game claims, legacy deep links, lazy Pyodide loading, timeout recovery, sharing, Further reading, and axe scans at desktop and narrow viewports.

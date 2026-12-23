@@ -128,12 +128,12 @@ tagged. The browser loads the self-hosted Pyodide runtime only on the first run.
 
 - **SHA-256(secret ‖ message), length published:** resuming the hash from the
   tag forges every game.
-- **Length hidden:** sweeping 25 lengths against the verifier still forges
-  every game.
+- **Length hidden:** trying each of the 25 possible lengths with the verifier
+  still forges every game.
 - **HMAC-SHA-256 control:** the same program scores 0.
 
 The downloadable dependency-free kit is in `demos/babel-hash/python/`. The
-game, predictions, fixtures, source list, and checker's 14 tested mutations are
+game, predictions, fixtures, source list, and checker's 20 tested mutations are
 in [docs/attack-challenge.md](docs/attack-challenge.md).
 
 ## Primary Sources

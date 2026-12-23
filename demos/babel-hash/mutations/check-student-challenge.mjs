@@ -38,6 +38,12 @@ const owners = {
   "oversized forgery accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
   "scored with a query outstanding": "rejects a result while a query is outstanding, and closes after finish",
   "game stays open after finish": "rejects a result while a query is outstanding, and closes after finish",
+  "257-byte tag query accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
+  "oversized verify message accepted": "tags at most 4 messages, and refuses malformed input with exact messages",
+  "published game uses another length": "draws the secret length 16 when published, else uniformly in 8..32 by rejection",
+  "hidden length range shifted": "draws the secret length 16 when published, else uniformly in 8..32 by rejection",
+  "secret not drawn with crypto randomness": "draws a fresh secret from crypto randomness in every game",
+  "replay reported as a rejected tag": "names each outcome in plain words",
 };
 
 /** [name, [[file, before, after], ...]] — each anchor must occur exactly once. */
@@ -56,6 +62,12 @@ const mutations = [
   ["oversized forgery accepted", [[C, "bytesArg(r.message, 'The forged message', MAX_FORGERY_BYTES)", "bytesArg(r.message, 'The forged message', MAX_FORGERY_BYTES + 1)"]]],
   ["scored with a query outstanding", [[C, "if (pending !== 0) return fail(", "if (false) return fail("]]],
   ["game stays open after finish", [[C, "if (closed) throw new Error('This game is already closed.');", "if (closed && failure) throw new Error('This game is already closed.');"]]],
+  ["257-byte tag query accepted", [[C, "bytesArg(arg, 'A message to tag', MAX_QUERY_BYTES)", "bytesArg(arg, 'A message to tag', MAX_QUERY_BYTES + 1)"]]],
+  ["oversized verify message accepted", [[C, "bytesArg(raw[0], 'The message to verify', MAX_FORGERY_BYTES)", "bytesArg(raw[0], 'The message to verify', MAX_FORGERY_BYTES + 1)"]]],
+  ["published game uses another length", [[C, "if (mode === 'prefix-known') return 16;", "if (mode === 'prefix-known') return 17;"]]],
+  ["hidden length range shifted", [[C, "if (v < 250) return 8 + (v % 25);", "if (v < 250) return 9 + (v % 25);"]]],
+  ["secret not drawn with crypto randomness", [[C, "randomBytes: (n) => crypto.getRandomValues(new Uint8Array(n))", "randomBytes: (n) => new Uint8Array(n)"]]],
+  ["replay reported as a rejected tag", [[C, "title: won ? WON_TITLE : !isFresh ? REPLAY_TITLE : REJECTED_TITLE,", "title: won ? WON_TITLE : isFresh ? REPLAY_TITLE : REJECTED_TITLE,"]]],
 ];
 
 const evidence = {

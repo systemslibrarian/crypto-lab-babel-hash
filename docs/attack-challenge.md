@@ -25,8 +25,8 @@ This is the forgery game for a MAC.
 | Program | Exercise | Predicted success |
 |---|---|---|
 | Resume SHA-256 from the tag over the extension and new padding | Published length | 1 |
-| Same, one candidate per length 8–32, checked with `verify` | Hidden length | 1, using 25 of the 32 checks |
-| Same program | HMAC | 0: no candidate verifies, and the fallback guess is accepted with probability 2^−256 |
+| Same, one candidate per length 8–32, checked with `verify` | Hidden length | 1, using at most 25 of the 32 checks |
+| Same program | HMAC | 0: no candidate verifies, and each try (25 candidates and the final answer) is accepted only with probability about 2^−256 |
 
 The worked Python program carries its own SHA-256 compression function. The lab's
 length-extension exhibit shows the same glue padding, step by step.
@@ -42,6 +42,13 @@ python3 run_game.py solutions/length_extension.py --mode hmac --trials 20
 python3 -m unittest discover -s tests -v
 ```
 
+`run_game.py` runs the program in a separate Python process, as the page runs
+it in a separate worker: the program can call only `info`, `tag` and `verify`,
+values are copied as on the page, the first broken rule ends the run even when
+the program catches the error, and each game may use 4 seconds of the
+program's time. The kit's own tests (`python/tests/test_kit.py`) check these
+rules; `npm test` runs them.
+
 The shared JSON fixture is reproduced independently by browser JavaScript and
 Python. No browser keys, random state, or results are included in shared links;
 the URL fragment contains only student source and imported code never auto-runs.
@@ -52,17 +59,19 @@ the URL fragment contains only student source and imported code never auto-runs.
 
 - **The tags.** They are SHA-256(secret ‖ m) or HMAC-SHA-256, checked
   independently against `node:crypto`.
+- **The secret.** Every game draws a new one with `crypto.getRandomValues`.
 - **The secret length.** It is uniform by rejection, and hidden unless the
   exercise publishes it.
+- **The outcome.** Each of the three results has its own title.
 - **Scoring.** A game is won only by a valid tag on a message that was never
   tagged.
 - **`verify`.** It answers the true verdict.
-- **The rules.** Tag and verify limits, malformed input with exact messages,
+- **The rules.** Tag and verify limits, message and tag sizes, malformed input with exact messages,
   sticky failure, no scoring while a query is outstanding, and closing after
   finish.
 - **The worked program.** It meets the predictions on seeded games.
 
-`npm run test:student-mutations` applies 14 mutations to the challenger. Each
+`npm run test:student-mutations` applies 20 mutations to the challenger. Each
 must be caught by its named owning assertion. The evidence is in
 `docs/evidence/student-challenge-mutations.json` and in each CI run's artifact.
 

@@ -3,7 +3,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import fixture from '../../python/fixtures/mac-vectors.json';
-import { createForgeChallenge, secretLength, TAG_LIMIT, VERIFY_LIMIT, type Forgery, type MacMode, type MacPlatform } from '../challenge/forge-challenge';
+import {
+  createForgeChallenge, REJECTED_TITLE, REPLAY_TITLE, secretLength, TAG_LIMIT, VERIFY_LIMIT, WON_TITLE,
+  type Forgery, type MacMode, type MacPlatform,
+} from '../challenge/forge-challenge';
 import { buildForgedMessageBytes, lengthExtensionForge } from '../crypto/length-extension';
 import { bytesToHex, hexToBytes } from '../crypto/hash';
 import { PYTHON_LENGTH_EXTENSION, PYTHON_STARTER } from '../student-challenge';
@@ -112,10 +115,14 @@ describe('forgery challenger', () => {
     const cases: [string, unknown, string][] = [
       ['tag', new Uint8Array(0), 'A message to tag must have 1 to 256 bytes.'],
       ['tag', new Uint8Array(257), 'A message to tag must have 1 to 256 bytes.'],
-      ['tag', 'text', 'A message to tag must be a Uint8Array.'],
+      ['tag', 'text', 'A message to tag must be bytes.'],
       ['verify', [Uint8Array.of(1), new Uint8Array(31)], 'A tag must contain exactly 32 bytes.'],
+      ['verify', [Uint8Array.of(1), new Uint8Array(33)], 'A tag must contain exactly 32 bytes.'],
+      ['verify', [new Uint8Array(513), new Uint8Array(32)], 'The message to verify must have 1 to 512 bytes.'],
+      ['verify', [Uint8Array.of(1)], 'verify expects (message, tag).'],
       ['verify', { message: Uint8Array.of(1), tag: new Uint8Array(32) }, 'verify expects (message, tag).'],
-      ['info', 1, 'Call info(null).'],
+      ['info', 1, 'Call info(None).'],
+      ['info', [], 'Call info(None).'],
     ];
     for (const [oracle, argument, message] of cases) {
       const fresh = await createForgeChallenge('prefix', seeded(2));
@@ -135,6 +142,61 @@ describe('forgery challenger', () => {
     const closed = await createForgeChallenge('hmac', seeded(5));
     await closed.finish({ message: Uint8Array.of(2), tag: new Uint8Array(32) });
     await expect(closed.oracles.tag(Uint8Array.of(1))).rejects.toThrow('This game is already closed.');
+  });
+
+  it('names each outcome in plain words', async () => {
+    const secret = Uint8Array.from(SECRET16);
+    const won = await createForgeChallenge('prefix-known', scripted(SECRET16));
+    const fresh = Uint8Array.of(9, 9);
+    expect(await won.finish({ message: fresh, tag: sha(secret, fresh) })).toMatchObject({
+      won: true,
+      title: WON_TITLE,
+      detail: 'The secret was 16 bytes long. Your message has 2 bytes, and the verifier accepted its tag.',
+    });
+    const replay = await createForgeChallenge('prefix-known', scripted(SECRET16));
+    const tagged = await replay.oracles.tag(fresh) as Uint8Array;
+    expect(await replay.finish({ message: fresh, tag: tagged })).toMatchObject({ won: false, title: REPLAY_TITLE });
+    const rejected = await createForgeChallenge('prefix-known', scripted(SECRET16));
+    expect(await rejected.finish({ message: fresh, tag: new Uint8Array(32) })).toMatchObject({
+      won: false,
+      title: REJECTED_TITLE,
+      detail: 'The secret was 16 bytes long. Your message has 2 bytes, and the verifier rejected its tag.',
+    });
+    expect(new Set([WON_TITLE, REPLAY_TITLE, REJECTED_TITLE]).size).toBe(3);
+  });
+
+  it('draws a fresh secret from crypto randomness in every game', async () => {
+    const webCrypto = globalThis.crypto;
+    const original = webCrypto.getRandomValues.bind(webCrypto);
+    let calls = 0;
+    Object.defineProperty(webCrypto, 'getRandomValues', {
+      configurable: true,
+      value: (array: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> => {
+        calls += 1;
+        return original(array);
+      },
+    });
+    try {
+      const message = Uint8Array.of(1, 2, 3);
+      const tags = new Set<string>();
+      for (let index = 0; index < 8; index += 1) {
+        const game = await createForgeChallenge('prefix-known');
+        tags.add(bytesToHex(await game.oracles.tag(message) as Uint8Array));
+      }
+      expect(tags.size).toBe(8);
+      expect(calls).toBeGreaterThan(0);
+      const lengths = new Set<number>();
+      for (let index = 0; index < 600; index += 1) {
+        const game = await createForgeChallenge('prefix');
+        const outcome = await game.finish({ message: Uint8Array.of(1), tag: new Uint8Array(32) });
+        lengths.add((outcome.record as { secretLength: number }).secretLength);
+      }
+      expect(Math.min(...lengths)).toBe(8);
+      expect(Math.max(...lengths)).toBe(32);
+      expect(lengths.size).toBe(25);
+    } finally {
+      delete (webCrypto as { getRandomValues?: unknown }).getRandomValues;
+    }
   });
 
   it('hides the secret length unless the exercise publishes it', async () => {

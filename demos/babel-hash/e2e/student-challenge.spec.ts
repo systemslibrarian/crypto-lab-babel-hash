@@ -61,7 +61,11 @@ test.describe('Python Challenge', () => {
   test('worked Python forges both prefix modes and the HMAC control holds', async ({ page }) => {
     await enter(page);
     await select(page, 'mac-prefix-known');
+    // The starter runs without an error and does not win.
+    expect(await runBatch(page)).toBe(0);
     await loadWorked(page);
+    // The worked program raises none of the editor's warnings.
+    await expect(page.locator('#student-lint')).toBeEmpty();
     expect(await runBatch(page)).toBe(10);
     const download = page.waitForEvent('download');
     await page.locator('#student-export').click();
@@ -75,6 +79,20 @@ test.describe('Python Challenge', () => {
     await select(page, 'mac-hmac');
     await loadWorked(page);
     expect(await runBatch(page)).toBe(0);
+  });
+
+  test('the callout opens the Challenge with its heading below the sticky header', async ({ page }) => {
+    await boot(page, 'dark');
+    await page.locator('.challenge-callout a').click();
+    await expect(page.locator('#student-code')).toBeVisible({ timeout: 180_000 });
+    await expect(page).toHaveURL(/#challenge$/);
+    const header = await page.locator('.cl-topbar').boundingBox();
+    const height = page.viewportSize()?.height;
+    if (!header || !height) throw new Error('The sticky header or the viewport is missing.');
+    await expect.poll(async () => {
+      const heading = await page.locator('#challenge h2').boundingBox();
+      return heading !== null && heading.y >= header.y + header.height && heading.y + heading.height <= height;
+    }, { timeout: 10_000 }).toBe(true);
   });
 
   test('edits retire results, no-op events preserve them, reruns are fresh, and duplicate submissions are ignored', async ({ page }) => {
@@ -106,6 +124,9 @@ test.describe('Python Challenge', () => {
       ['def forge(oracle) -> tuple[bytes, bytes]:\n    return "message", bytes(32)\n', 'tuple[bytes, bytes]'],
       ['def forge(oracle) -> tuple[bytes, bytes]:\n    oracle.verify((b"m", bytes(31)))\n    return b"m", bytes(32)\n', 'exactly 32 bytes'],
       ['def forge(oracle) -> tuple[bytes, bytes]:\n    for i in range(5): oracle.tag(bytes([i + 1]))\n    return b"m", bytes(32)\n', 'at most 4 messages'],
+      ['def forge(oracle) -> tuple[bytes, bytes]:\n    for i in range(33): oracle.verify((b"m", bytes(32)))\n    return b"m", bytes(32)\n', 'at most 32 candidates'],
+      ['def forge(oracle) -> tuple[bytes, bytes]:\n    oracle.info()\n    return b"m", bytes(32)\n', 'Call info(None).'],
+      ['def forge(oracle) -> tuple[bytes, bytes]:\n    t = oracle.tag(b"m")\n    try:\n        oracle.tag(b"")\n    except Exception:\n        pass\n    return b"m!", t\n', 'must have 1 to 256 bytes'],
       ["def forge(oracle) -> tuple[bytes, bytes]:\n    raise ValueError('student boom')\n", 'student boom'],
     ] as const) {
       await page.locator('#student-code').fill(source);

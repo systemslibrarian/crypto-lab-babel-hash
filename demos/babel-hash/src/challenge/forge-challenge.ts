@@ -19,6 +19,9 @@ export const TAG_LIMIT = 4;
 export const VERIFY_LIMIT = 32;
 export const MAX_QUERY_BYTES = 256;
 export const MAX_FORGERY_BYTES = 512;
+export const WON_TITLE = 'Forgery accepted: a correct tag on a new message';
+export const REPLAY_TITLE = 'Not a forgery: you sent this message to tag';
+export const REJECTED_TITLE = 'Tag rejected: it is not the tag of your message';
 
 export interface MacPlatform {
   randomBytes(length: number): Uint8Array;
@@ -50,12 +53,13 @@ export async function macHex(mode: MacMode, secret: Uint8Array, message: Uint8Ar
 }
 
 function bytesArg(raw: unknown, name: string, max: number): Uint8Array {
-  if (!(raw instanceof Uint8Array)) throw new TypeError(`${name} must be a Uint8Array.`);
+  if (!(raw instanceof Uint8Array)) throw new TypeError(`${name} must be bytes.`);
   if (raw.length < 1 || raw.length > max) throw new RangeError(`${name} must have 1 to ${max} bytes.`);
   return raw.slice();
 }
 function tagBytes(raw: unknown): Uint8Array {
-  const tag = bytesArg(raw, 'A tag', 32);
+  if (!(raw instanceof Uint8Array)) throw new TypeError('A tag must be bytes.');
+  const tag = raw.slice();
   if (tag.length !== 32) throw new TypeError('A tag must contain exactly 32 bytes.');
   return tag;
 }
@@ -121,7 +125,7 @@ export async function createForgeChallenge(mode: MacMode, platform: MacPlatform 
     oracles: Object.freeze({
       info: async (arg: unknown) => {
         checkOpen();
-        if (arg !== null) return fail(new TypeError('Call info(null).'));
+        if (arg !== null) return fail(new TypeError('Call info(None).'));
         return { mac: mode === 'hmac' ? 'HMAC-SHA-256' : 'SHA-256(secret || message)', secretLength: mode === 'prefix-known' ? 16 : null };
       },
       tag: async (arg: unknown) => {
@@ -165,8 +169,8 @@ export async function createForgeChallenge(mode: MacMode, platform: MacPlatform 
       if (verifies > 0) transcript.push({ method: 'verify', input: `${verifies} candidate${verifies === 1 ? '' : 's'}`, output: 'accept / reject' });
       return {
         won,
-        title: won ? 'Forgery accepted on a fresh message' : !isFresh ? 'Not a forgery: that message was tagged for you' : 'Tag rejected',
-        detail: `Secret length ${secret.length} bytes. Your message was ${forgery.message.length} bytes; the verifier ${valid ? 'accepted' : 'rejected'} its tag.`,
+        title: won ? WON_TITLE : !isFresh ? REPLAY_TITLE : REJECTED_TITLE,
+        detail: `The secret was ${secret.length} bytes long. Your message has ${forgery.message.length} bytes, and the verifier ${valid ? 'accepted' : 'rejected'} its tag.`,
         queries: transcript.map((q) => ({ ...q })),
         record: { construction: mode, secretLength: secret.length, tagCalls: tags, verifyCalls: verifies },
       };
