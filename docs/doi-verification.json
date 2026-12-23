@@ -1,0 +1,62 @@
+{
+  "checkedUtc": "2026-12-13",
+  "scope": "One bibliographic record per DOI in demos/babel-hash/src/reading.json, taken from the citations and the 13 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. The one entry without a DOI (Li et al., IACR ePrint 2026/1120, catalog CL5581) links to its ePrint page.",
+  "records": [
+    {
+      "doi": "10.6028/nist.fips.180-4",
+      "title": "Secure hash standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2015,
+      "venue": "Federal Information Processing Standards Publication 180-4",
+      "catalogId": "CL18621",
+      "citation": "National Institute of Standards and Technology (US), “Secure hash standard,” Federal Information Processing Standards Publication 180-4, 2015.",
+      "metadataSource": "Crossref, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.6028/nist.fips.202",
+      "title": "SHA-3 standard: Permutation-based hash and extendable-output functions",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": 2015,
+      "venue": "Federal Information Processing Standards Publication 202",
+      "catalogId": "CL18620",
+      "citation": "National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” Federal Information Processing Standards Publication 202, 2015.",
+      "metadataSource": "Crossref, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/978-3-642-01001-9_22",
+      "title": "Salvaging Merkle-Damgård for Practical Applications",
+      "authors": [
+        "Yevgeniy Dodis",
+        "Thomas Ristenpart",
+        "Thomas Shrimpton"
+      ],
+      "year": 2009,
+      "venue": "Lecture Notes in Computer Science",
+      "pages": "371-388",
+      "catalogId": "EP2009-0177",
+      "citation": "Yevgeniy Dodis, Thomas Ristenpart and Thomas Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” Lecture Notes in Computer Science, 2009, pp. 371–388.",
+      "metadataSource": "Crossref, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    },
+    {
+      "doi": "10.1007/s00145-014-9185-x",
+      "title": "New Proofs for NMAC and HMAC: Security without Collision Resistance",
+      "authors": [
+        "Mihir Bellare"
+      ],
+      "year": 2015,
+      "venue": "Journal of Cryptology, 28(4)",
+      "pages": "844-878",
+      "catalogId": "EP2006-0043",
+      "citation": "Mihir Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” Journal of Cryptology, 28(4), 2015, pp. 844–878.",
+      "metadataSource": "Crossref, as recorded in this repository on 13 December 2026",
+      "checkedUtc": "2026-12-13"
+    }
+  ]
+}

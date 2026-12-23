@@ -21,11 +21,24 @@ describe('app boot', () => {
     expect(tabs).toHaveLength(6);
   });
 
+  it('draws the tab bar as a numbered exhibit strip whose tabs control real panels', () => {
+    const tabs = [...document.querySelectorAll('.exhibit-strip[role="tablist"] > .exhibit-strip-item[role="tab"]')];
+    expect(tabs.map((tab) => tab.textContent)).toEqual([
+      '01 Avalanche', '02 Length extension', '03 HMAC saves the day', '04 Algorithm comparison', '05 Portfolio thread', '06 Challenge',
+    ]);
+    for (const tab of tabs) {
+      expect(tab.querySelector('.exhibit-strip-num')?.getAttribute('aria-hidden')).toBe('true');
+      expect(document.getElementById(tab.getAttribute('aria-controls')!)?.getAttribute('aria-labelledby')).toBe(tab.id);
+    }
+  });
+
   it('renders all five exhibit panels and the final Challenge tab', () => {
     for (const id of ['avalanche', 'length', 'hmac', 'comparison', 'portfolio']) {
       expect(document.querySelector(`#panel-${id}`)).not.toBeNull();
     }
     expect(document.querySelector('#challenge')).not.toBeNull();
+    // The Further reading notes also name this block, which stays below every tab.
+    expect(document.querySelector('#reduced-sha2')).not.toBeNull();
   });
 
   it('exposes the editable server secret in the length-extension panel', () => {

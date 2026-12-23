@@ -34,23 +34,16 @@ Download `babel-hash-python-kit.zip` from the Challenge panel, or work directly 
 ## Build & Verify
 
 ```bash
-npm test                                      # 50 unit tests; one of them runs the kit tests below
+npm test                                      # 53 unit tests; one of them runs the kit tests below
 python3 -m unittest discover -s python/tests -v  # 14 kit tests
 npm run test:tooling                          # repository/toolchain controls
-npm run build                                 # TypeScript plus production Vite build
+npm run reading:check                         # README and page lists match src/reading.json, src/related.json
+npm run build                                 # reading:check, TypeScript and production Vite build
 npm run test:a11y                             # 34 production-browser tests
 npm run test:student-mutations                # 20 Challenge mutations
 ```
 
 The browser suite covers the production build, game claims, legacy deep links, lazy Pyodide loading, timeout recovery, sharing, Further reading, and axe scans at desktop and narrow viewports.
-
-## Primary Sources
-
-- **Avalanche and SHA-256:** National Institute of Standards and Technology (US), “Secure hash standard,” FIPS 180-4 (2015), [doi:10.6028/nist.fips.180-4](https://doi.org/10.6028/nist.fips.180-4).
-- **Avalanche and SHA3-256:** National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” FIPS 202 (2015), [doi:10.6028/nist.fips.202](https://doi.org/10.6028/nist.fips.202).
-- **Length extension and Challenge:** Y. Dodis, T. Ristenpart, and T. Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” LNCS (2009), pp. 371–388, [doi:10.1007/978-3-642-01001-9_22](https://doi.org/10.1007/978-3-642-01001-9_22).
-- **HMAC control and Challenge:** M. Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” *Journal of Cryptology* 28(4) (2015), pp. 844–878, [doi:10.1007/s00145-014-9185-x](https://doi.org/10.1007/s00145-014-9185-x).
-- **Reduced SHA-2:** Y. Li, Z. Zhang, M. Li, F. Liu, H. Qian, and J. Zhu, “Pushing Collision Attacks on SHA-2 to 39 Steps,” Cryptology ePrint Archive 2026/1120 (2026), [official source (no DOI)](https://eprint.iacr.org/2026/1120).
 
 ## How to Run Locally
 
@@ -62,6 +55,32 @@ npm run dev
 ```
 
 No environment variables are required for local development.
+
+## Further Reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **Exhibit 1 — avalanche and constructions, Exhibit 2 — length extension, Challenge.** National Institute of Standards and Technology (US), “Secure hash standard,” Federal Information Processing Standards Publication 180-4, 2015. [doi:10.6028/nist.fips.180-4](https://doi.org/10.6028/nist.fips.180-4). Exhibit 1 — avalanche and constructions: Sections 5–6 specify the padding, schedule and compression steps behind the SHA-256 bit-diffusion display. Exhibit 2 — length extension: The padding and preprocessing sections specify the strengthened padding that the forged message reconstructs. Challenge: Defines the SHA-256 padding and the hash value, which is the final hash state. The forgery in this Challenge continues from that state.
+- **Exhibit 1 — avalanche and constructions.** National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” Federal Information Processing Standards Publication 202, 2015. [doi:10.6028/nist.fips.202](https://doi.org/10.6028/nist.fips.202). Exhibit 1 — avalanche and constructions: Algorithm 8 and Sections 5–6 define SHA3-256’s sponge parameters and domain suffix used by the comparison.
+- **Exhibit 2 — length extension, Challenge.** Yevgeniy Dodis, Thomas Ristenpart and Thomas Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” Lecture Notes in Computer Science, 2009, pp. 371–388. [doi:10.1007/978-3-642-01001-9_22](https://doi.org/10.1007/978-3-642-01001-9_22). Exhibit 2 — length extension: The introduction isolates the secret-prefix extension problem and distinguishes it from collision resistance. Challenge: Discusses the secret-prefix construction, hash(secret || message), that the two SHA-256 games use.
+- **Exhibit 3 — HMAC control, Challenge.** Mihir Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” Journal of Cryptology, 28(4), 2015, pp. 844–878. [doi:10.1007/s00145-014-9185-x](https://doi.org/10.1007/s00145-014-9185-x). Exhibit 3 — HMAC control: Section 1 and the security analyses explain the nested keyed construction and the conditional scope of its guarantee. Challenge: Gives the security result for HMAC that makes it the control here. A run with no wins shows only that this program fails; it is not a proof.
+- **Reduced-step SHA-2 research.** Yingxin Li, Zhuolong Zhang, Muzhou Li, Fukang Liu, Haifeng Qian and Jinwei Zhu, “Pushing Collision Attacks on SHA-2 to 39 Steps,” Cryptology ePrint Archive, Report 2026/1120, 2026. [Official source (no DOI)](https://eprint.iacr.org/2026/1120). Reduced-step SHA-2 research: The introduction, comparison table and attack-analysis sections separate the reduced-step work factors from the supplied 36-step pair and from full SHA-256.
+
+<!-- END GENERATED FURTHER READING -->
+
+## Related Demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Hash Zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/)
+- [Merkle Vault](https://systemslibrarian.github.io/crypto-lab-merkle-vault/)
+- [Collision Vault](https://systemslibrarian.github.io/crypto-lab-collision-vault/)
+- [Bcrypt Forge](https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/)
+- [KDF Arena](https://systemslibrarian.github.io/crypto-lab-kdf-arena/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ## Part of the Crypto-Lab Suite
 

@@ -138,11 +138,45 @@
   })();
 </script>
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <div id="app"></div>
-    <footer class="scripture-footer">
-      <p class="footer-links">Related demos: <a href="https://systemslibrarian.github.io/crypto-lab-hash-zoo/" target="_blank" rel="noopener noreferrer">hash constructions: Merkle–Damgård vs sponge vs tree</a> · <a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/" target="_blank" rel="noopener noreferrer">SHA-256 Merkle trees and inclusion proofs</a> · <a href="https://systemslibrarian.github.io/crypto-lab-collision-vault/" target="_blank" rel="noopener noreferrer">MD5/SHA-1 collisions and why they broke</a> · <a href="https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/" target="_blank" rel="noopener noreferrer">password hashing with bcrypt</a> · <a href="https://systemslibrarian.github.io/crypto-lab-kdf-arena/" target="_blank" rel="noopener noreferrer">HKDF, PBKDF2, scrypt, and Argon2id compared</a></p>
-      <p>Whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
-    </footer>
+    <!-- One column: src/main.ts draws the hero, the strip and <main> into #app; the end of the page follows it. -->
+    <div class="app-shell">
+      <div id="app"></div>
+
+      <!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
+    <ul role="list">
+      <li><strong>Exhibit 1 — avalanche and constructions, Exhibit 2 — length extension, Challenge.</strong> National Institute of Standards and Technology (US), “Secure hash standard,” Federal Information Processing Standards Publication 180-4, 2015. <a href="https://doi.org/10.6028/nist.fips.180-4" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.fips.180-4</a>. Exhibit 1 — avalanche and constructions: Sections 5–6 specify the padding, schedule and compression steps behind the SHA-256 bit-diffusion display. Exhibit 2 — length extension: The padding and preprocessing sections specify the strengthened padding that the forged message reconstructs. Challenge: Defines the SHA-256 padding and the hash value, which is the final hash state. The forgery in this Challenge continues from that state.</li>
+      <li><strong>Exhibit 1 — avalanche and constructions.</strong> National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” Federal Information Processing Standards Publication 202, 2015. <a href="https://doi.org/10.6028/nist.fips.202" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.fips.202</a>. Exhibit 1 — avalanche and constructions: Algorithm 8 and Sections 5–6 define SHA3-256’s sponge parameters and domain suffix used by the comparison.</li>
+      <li><strong>Exhibit 2 — length extension, Challenge.</strong> Yevgeniy Dodis, Thomas Ristenpart and Thomas Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” Lecture Notes in Computer Science, 2009, pp. 371–388. <a href="https://doi.org/10.1007/978-3-642-01001-9_22" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-642-01001-9_22</a>. Exhibit 2 — length extension: The introduction isolates the secret-prefix extension problem and distinguishes it from collision resistance. Challenge: Discusses the secret-prefix construction, hash(secret || message), that the two SHA-256 games use.</li>
+      <li><strong>Exhibit 3 — HMAC control, Challenge.</strong> Mihir Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” Journal of Cryptology, 28(4), 2015, pp. 844–878. <a href="https://doi.org/10.1007/s00145-014-9185-x" target="_blank" rel="noopener noreferrer">doi:10.1007/s00145-014-9185-x</a>. Exhibit 3 — HMAC control: Section 1 and the security analyses explain the nested keyed construction and the conditional scope of its guarantee. Challenge: Gives the security result for HMAC that makes it the control here. A run with no wins shows only that this program fails; it is not a proof.</li>
+      <li><strong>Reduced-step SHA-2 research.</strong> Yingxin Li, Zhuolong Zhang, Muzhou Li, Fukang Liu, Haifeng Qian and Jinwei Zhu, “Pushing Collision Attacks on SHA-2 to 39 Steps,” Cryptology ePrint Archive, Report 2026/1120, 2026. <a href="https://eprint.iacr.org/2026/1120" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. Reduced-step SHA-2 research: The introduction, comparison table and attack-analysis sections separate the reduced-step work factors from the supplied 36-step pair and from full SHA-256.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+      <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-hash-zoo/">Hash Zoo</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/">Merkle Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-collision-vault/">Collision Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-bcrypt-forge/">Bcrypt Forge</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kdf-arena/">KDF Arena</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
+
+      <footer class="scripture-footer">
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
+      </footer>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

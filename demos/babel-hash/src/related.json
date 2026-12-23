@@ -1,0 +1,7 @@
+[
+  { "id": "hash-zoo", "title": "Hash Zoo" },
+  { "id": "merkle-vault", "title": "Merkle Vault" },
+  { "id": "collision-vault", "title": "Collision Vault" },
+  { "id": "bcrypt-forge", "title": "Bcrypt Forge" },
+  { "id": "kdf-arena", "title": "KDF Arena" }
+]

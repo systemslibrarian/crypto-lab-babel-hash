@@ -23,7 +23,6 @@ import {
   type HashAlgorithm,
   utf8ToBytes
 } from './crypto/hash';
-import { readingSectionMarkup } from './reading';
 
 type TabId = 'avalanche' | 'length' | 'hmac' | 'comparison' | 'portfolio' | 'challenge';
 
@@ -41,11 +40,11 @@ const ALGORITHM_LABELS: Record<HashAlgorithm, string> = {
 };
 
 const TABS: Array<{ id: TabId; label: string }> = [
-  { id: 'avalanche', label: '1. Avalanche' },
-  { id: 'length', label: '2. Length extension' },
-  { id: 'hmac', label: '3. HMAC saves the day' },
-  { id: 'comparison', label: '4. Algorithm comparison' },
-  { id: 'portfolio', label: '5. Portfolio thread' },
+  { id: 'avalanche', label: 'Avalanche' },
+  { id: 'length', label: 'Length extension' },
+  { id: 'hmac', label: 'HMAC saves the day' },
+  { id: 'comparison', label: 'Algorithm comparison' },
+  { id: 'portfolio', label: 'Portfolio thread' },
   { id: 'challenge', label: 'Challenge' }
 ];
 
@@ -186,7 +185,6 @@ function setActiveTab(tabId: TabId): void {
   if (tabId === 'challenge') void ensureChallengeMounted();
   document.querySelectorAll<HTMLButtonElement>('[data-tab-target]').forEach((button) => {
     const active = button.dataset.tabTarget === tabId;
-    button.classList.toggle('active', active);
     button.setAttribute('aria-selected', String(active));
     button.setAttribute('tabindex', active ? '0' : '-1');
   });
@@ -297,7 +295,6 @@ function renderShell(): void {
   const toggleLabel = currentTheme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode';
 
   app.innerHTML = `
-    <div class="app-shell">
       <div class="hero">
         <button class="theme-toggle" id="theme-toggle" aria-label="${toggleLabel}" title="${toggleLabel}">${toggleEmoji}</button>
         <div class="hero-badges">
@@ -327,18 +324,18 @@ function renderShell(): void {
 
       <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
-      <nav class="tabs" role="tablist" aria-label="Demo tabs">
+      <nav class="exhibit-strip" role="tablist" aria-label="Demo tabs">
         ${TABS.map(
           (tab, index) => `<button
             type="button"
-            class="tab-button${index === 0 ? ' active' : ''}"
+            class="exhibit-strip-item"
             role="tab"
             id="tab-${tab.id}"
             data-tab-target="${tab.id}"
             aria-controls="${tab.id === 'challenge' ? 'challenge' : `panel-${tab.id}`}"
             aria-selected="${index === 0}"
             tabindex="${index === 0 ? '0' : '-1'}"
-          >${tab.label}</button>`
+          ><span class="exhibit-strip-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span> ${tab.label}</button>`
         ).join('')}
       </nav>
 
@@ -363,7 +360,6 @@ function renderShell(): void {
 <p><strong>Full SHA-256 has 64 steps; SHA-512 has 80.</strong> These reduced-round results do not establish a full-round collision. This page computes its existing full-round hashes and does not execute the reported attack. For the supplied Table 2 pair, use <a style="color:inherit;text-decoration:underline" href="https://systemslibrarian.github.io/crypto-lab-collision-vault/#sha2-pair-verifier">Collision Vault’s 36-step verifier</a>: it recomputes the reduced compression values and contrasts them with full SHA-256. The pair verification does not reproduce the attack search or the reported work factors. Reviewed 12 October 2026.</p>
 </section>
 </main>
-    </div>
   `;
 }
 
@@ -1128,6 +1124,12 @@ function wireEvents(): void {
     const tabButton = target.closest<HTMLButtonElement>('[data-tab-target]');
     if (tabButton?.dataset.tabTarget) {
       setActiveTab(tabButton.dataset.tabTarget as TabId);
+      // A pointer click brings the opened panel's top just under the sticky top bar
+      // (its scroll-margin-top). Enter, Space (a click with detail 0) and the arrow
+      // keys do not scroll, so the focused tab stays in view.
+      if (event.detail > 0) {
+        document.querySelector('.tab-panel.active')?.scrollIntoView({ block: 'start' });
+      }
       return;
     }
 
@@ -1402,12 +1404,6 @@ function readStateFromHash(): void {
 async function boot(): Promise<void> {
   readStateFromHash();
   renderShell();
-  const reading = document.createElement('section');
-  reading.id = 'lecture-reading';
-  reading.className = 'lecture-reading';
-  reading.setAttribute('aria-labelledby', 'lecture-reading-title');
-  reading.innerHTML = readingSectionMarkup();
-  document.getElementById('app')!.insertAdjacentElement('afterend', reading);
   wireEvents();
   window.addEventListener('hashchange', () => {
     if (['#challenge', '#attack-challenge', '#student-adversary'].includes(window.location.hash) || window.location.hash.startsWith('#share=')) {

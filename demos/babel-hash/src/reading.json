@@ -1,0 +1,45 @@
+[
+  {
+    "label": "Exhibit 1 — avalanche and constructions, Exhibit 2 — length extension, Challenge",
+    "citation": "National Institute of Standards and Technology (US), “Secure hash standard,” Federal Information Processing Standards Publication 180-4, 2015.",
+    "doi": "10.6028/nist.fips.180-4",
+    "catalogId": "CL18621",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 1 — avalanche and constructions: Sections 5–6 specify the padding, schedule and compression steps behind the SHA-256 bit-diffusion display. Exhibit 2 — length extension: The padding and preprocessing sections specify the strengthened padding that the forged message reconstructs. Challenge: Defines the SHA-256 padding and the hash value, which is the final hash state. The forgery in this Challenge continues from that state."
+  },
+  {
+    "label": "Exhibit 1 — avalanche and constructions",
+    "citation": "National Institute of Standards and Technology (US), “SHA-3 standard: Permutation-based hash and extendable-output functions,” Federal Information Processing Standards Publication 202, 2015.",
+    "doi": "10.6028/nist.fips.202",
+    "catalogId": "CL18620",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 1 — avalanche and constructions: Algorithm 8 and Sections 5–6 define SHA3-256’s sponge parameters and domain suffix used by the comparison."
+  },
+  {
+    "label": "Exhibit 2 — length extension, Challenge",
+    "citation": "Yevgeniy Dodis, Thomas Ristenpart and Thomas Shrimpton, “Salvaging Merkle-Damgård for Practical Applications,” Lecture Notes in Computer Science, 2009, pp. 371–388.",
+    "doi": "10.1007/978-3-642-01001-9_22",
+    "catalogId": "EP2009-0177",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 2 — length extension: The introduction isolates the secret-prefix extension problem and distinguishes it from collision resistance. Challenge: Discusses the secret-prefix construction, hash(secret || message), that the two SHA-256 games use."
+  },
+  {
+    "label": "Exhibit 3 — HMAC control, Challenge",
+    "citation": "Mihir Bellare, “New Proofs for NMAC and HMAC: Security without Collision Resistance,” Journal of Cryptology, 28(4), 2015, pp. 844–878.",
+    "doi": "10.1007/s00145-014-9185-x",
+    "catalogId": "EP2006-0043",
+    "checkedUtc": "2026-12-13",
+    "note": "Exhibit 3 — HMAC control: Section 1 and the security analyses explain the nested keyed construction and the conditional scope of its guarantee. Challenge: Gives the security result for HMAC that makes it the control here. A run with no wins shows only that this program fails; it is not a proof."
+  },
+  {
+    "label": "Reduced-step SHA-2 research",
+    "citation": "Yingxin Li, Zhuolong Zhang, Muzhou Li, Fukang Liu, Haifeng Qian and Jinwei Zhu, “Pushing Collision Attacks on SHA-2 to 39 Steps,” Cryptology ePrint Archive, Report 2026/1120, 2026.",
+    "doi": null,
+    "officialSource": "https://eprint.iacr.org/2026/1120",
+    "linkLabel": "Official source (no DOI)",
+    "noDoiReason": "An IACR Cryptology ePrint Archive report without a DOI; the link is its official archive page.",
+    "catalogId": "CL5581",
+    "checkedUtc": "2026-12-13",
+    "note": "Reduced-step SHA-2 research: The introduction, comparison table and attack-analysis sections separate the reduced-step work factors from the supplied 36-step pair and from full SHA-256."
+  }
+]

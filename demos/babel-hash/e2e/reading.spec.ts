@@ -11,7 +11,7 @@ const links = [
 test('Further reading is initially visible outside main in pinned order', async ({ page }) => {
   await page.goto('.');
   await expect(page.locator('html')).toHaveAttribute('data-app-ready', 'true');
-  const section = page.locator('#lecture-reading');
+  const section = page.locator('#further-reading');
   await expect(section).toBeVisible();
   await expect(section.getByRole('heading', { name: 'Further reading' })).toBeVisible();
   expect(await section.evaluate((node) => node.closest('main'))).toBeNull();

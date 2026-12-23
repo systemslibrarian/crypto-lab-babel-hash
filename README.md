@@ -138,5 +138,5 @@ in [docs/attack-challenge.md](docs/attack-challenge.md).
 
 ## Primary Sources
 
-The live Further reading section and the demo README list the same five sources
-by exhibit: FIPS 180-4 ([doi:10.6028/nist.fips.180-4](https://doi.org/10.6028/nist.fips.180-4)), FIPS 202 ([doi:10.6028/nist.fips.202](https://doi.org/10.6028/nist.fips.202)), Dodis–Ristenpart–Shrimpton ([doi:10.1007/978-3-642-01001-9_22](https://doi.org/10.1007/978-3-642-01001-9_22)), Bellare ([doi:10.1007/s00145-014-9185-x](https://doi.org/10.1007/s00145-014-9185-x)), and Li et al. ([ePrint 2026/1120, no DOI](https://eprint.iacr.org/2026/1120)).
+The live Further reading section and the [demo README](./demos/babel-hash/README.md#further-reading)
+list the same five sources by exhibit, both written from `demos/babel-hash/src/reading.json`: FIPS 180-4 ([doi:10.6028/nist.fips.180-4](https://doi.org/10.6028/nist.fips.180-4)), FIPS 202 ([doi:10.6028/nist.fips.202](https://doi.org/10.6028/nist.fips.202)), Dodis–Ristenpart–Shrimpton ([doi:10.1007/978-3-642-01001-9_22](https://doi.org/10.1007/978-3-642-01001-9_22)), Bellare ([doi:10.1007/s00145-014-9185-x](https://doi.org/10.1007/s00145-014-9185-x)), and Li et al. ([ePrint 2026/1120, no DOI](https://eprint.iacr.org/2026/1120)).
