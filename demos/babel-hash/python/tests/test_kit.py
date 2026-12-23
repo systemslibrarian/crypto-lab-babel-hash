@@ -109,6 +109,8 @@ class GameTests(unittest.TestCase):
             ("tag", "text", "A message to tag must be bytes."),
             ("verify", (b"m",), r"verify expects \(message, tag\)\."),
             ("verify", {"message": b"m", "tag": bytes(32)}, r"verify expects \(message, tag\)\."),
+            ("verify", ("m", bytes(32)), "The message to verify must be bytes."),
+            ("verify", (b"m", "t" * 32), "A tag must be bytes."),
             ("verify", (b"m", bytes(31)), "A tag must contain exactly 32 bytes."),
             ("verify", (b"m", bytes(33)), "A tag must contain exactly 32 bytes."),
             ("verify", (bytes(MAX_FORGERY_BYTES + 1), bytes(32)), "The message to verify must have 1 to 512 bytes."),
